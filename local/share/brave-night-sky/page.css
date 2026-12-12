@@ -1,0 +1,124 @@
+/* Style surfaces only. Never fade a window, a subtree or a media element. */
+@media screen and (forced-colors: none) {
+  html[data-night-sky][data-sky-canvas] {
+    background-image: var(--ns-space) !important;
+    background-size: auto, var(--ns-size) !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    background-position: center, var(--ns-pos) !important;
+    background-color: #030409 !important;
+  }
+
+  html[data-night-sky] [data-sky-surface="open"] { background-color: transparent !important; }
+  html[data-night-sky] [data-sky-surface="panel"] { background-color: rgba(4,6,11,.64) !important; }
+  html[data-night-sky] [data-sky-ink="dark"] { color: #000 !important; }
+  html[data-night-sky] [data-sky-ink="light"] { color: #fff !important; }
+  html[data-night-sky] :is([data-sky-field],[data-sky-button]) {
+    --ns-ring: rgb(174 191 218 / 72%);
+    --ns-hint: #c1c9d9;
+  }
+  html[data-night-sky] :is([data-sky-field$="dark"],[data-sky-button="dark"]) {
+    --ns-ring: rgb(26 35 48 / 75%);
+    --ns-hint: #333b4b;
+  }
+  html[data-night-sky] :is([data-sky-field]:not([data-sky-field^="nested"]),[data-sky-button]):not(:disabled,:focus,:user-invalid,[aria-invalid=true],[hidden]) {
+    outline: 1px solid var(--ns-ring) !important;
+    outline-offset: -1px !important;
+  }
+  html[data-night-sky] [data-sky-field]::placeholder {
+    /* Floating labels often hide a second hint until the field is focused. */
+    color: var(--ns-hint) !important;
+  }
+  /* Protect artwork that was designed for a light canvas. */
+  html[data-night-sky="light"]:not([data-sky-site="mail.google.com"]) :is(header,nav,[role=banner],a[href="/"],[class*="nav-logo" i])
+      img:is([class*="logo" i],[alt*="logo" i],[src*="logo" i],a[href="/"] > img):not([src*="white" i],[src*="light" i],[src*="python-logo"],[src*="logo-prospects"],[src*="logo-sno-"]) {
+    background-color: #e8ecf3 !important;
+    box-shadow: 0 0 0 4px #e8ecf3 !important;
+    border-radius: 2px;
+  }
+  html[data-sky-site="workspace.google.com"] :is(.TemplateHeader_headerLogo svg, img.Template5050Hero_productLockupEyebrow) {
+    background-color: #e8ecf3 !important;
+    box-shadow: 0 0 0 4px #e8ecf3 !important;
+    border-radius: 2px;
+  }
+  html[data-sky-site="ibm.com"] .cmp-leadspace__section {
+    background-color: #e3f6fd !important;
+  }
+  html[data-sky-youtube][data-night-sky] :is([role=listbox],.ytSearchboxComponentSuggestionsContainer) {
+    background-color: #10141e !important;
+    box-shadow: 0 0 0 1px #434d60, 0 8px 24px #0009 !important;
+  }
+  html[data-sky-site="github.com"] :is(pre,.blob-code,.react-code-lines) {
+    background-color: #080b12 !important;
+  }
+  /* Photo-backed text where a recolored foreground would lose contrast. */
+  html[data-sky-site="careers.microsoft.com"] .careers-bannerhds-heading-black,
+  html[data-sky-site="edx.org"] article.carousel :is(h1,h2,p):not(a *,button *),
+  html[data-sky-site="pandacareers.com"] .Bg-bamboo .Content__copy :is(p,li),
+  html[data-sky-site="ibm.com"] .cmp-leadspace__content :is(h1,p,a,span) {
+    color: #111824 !important;
+  }
+  html[data-sky-site="careers.snowflake.com"] .ph-video .overlay,
+  html[data-sky-site="careers.snowflake.com"] .ph-content-cc-view4 .ph-a11y-aria-live {
+    background-color: rgb(4 9 20 / 89%) !important;
+    border-radius: 10px;
+  }
+  html[data-sky-youtube][data-night-sky] :is(yt-searchbox,#search-form,.ytSearchboxComponentInputBox) input[data-sky-field]:not(:focus) {
+    outline: none !important;
+  }
+  html[data-night-sky] :where(input,textarea,select,button,a[href],[role=button],[role=textbox],[contenteditable=true]):focus-visible {
+    outline: 2px solid #ffce70 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px #12131a !important;
+  }
+
+  /* Keep focus outside a floating label instead of crossing the label text. */
+  html[data-night-sky] label > input[data-sky-field^="nested"]:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  html[data-night-sky] label:has(> input[data-sky-field^="nested"]:focus-visible) {
+    outline: 2px solid #ffce70 !important;
+    outline-offset: 6px !important;
+  }
+
+  /* YouTube theatre mode paints its own opaque stage. Only change the
+     backdrop, not video geometry, subtitles, overlays or player controls. */
+  html[data-night-sky][data-sky-youtube]:not(:fullscreen):not(:has(:fullscreen))
+      ytd-watch-flexy:not([fullscreen]) #movie_player:not(.ytp-fullscreen) {
+    background: var(--ns-stage) center / auto no-repeat fixed #000 !important;
+    background-size: auto, var(--ns-size) !important;
+    background-position: center, var(--ns-pos) !important;
+    background-attachment: fixed !important;
+  }
+  html[data-night-sky][data-sky-youtube] ytd-watch-flexy #cinematics { visibility: hidden !important; }
+
+  html[data-sky-site="www.microsoft.com"] :is(.section-master:has(.section-master__image img) .section-master__layout-header,.ai-chat-banner) {
+    background-color: #080b14 !important;
+    color: #f6f7fb !important;
+    box-shadow: 0 0 0 6px #080b14 !important;
+    border-radius: 3px;
+  }
+
+  html[data-sky-site="monkeytype.com"] #wordsWrapper {
+    --sub-color: #adb5c7 !important;
+    background-color: rgba(0,0,0,.8) !important;
+    box-shadow: 0 0 0 8px rgba(0,0,0,.8) !important;
+  }
+  html[data-sky-site="workspace.google.com"] :is(.TemplateJumplinks_link span, .TemplateHeader_headerNavGroupButton) {
+    color: #f2f4f9 !important;
+  }
+  /* Mail can paint a bright user-selected image underneath its toolbar. */
+  html[data-sky-site="mail.google.com"] header[role=banner],
+  html[data-sky-site="mail.google.com"] #gb {
+    background-color: rgb(3 6 13 / 90%) !important;
+  }
+  html[data-sky-site="mail.google.com"] :is(header,#gb) [role=search] {
+    background-color: #111722 !important;
+    color: #f6f8ff !important;
+    box-shadow: 0 0 0 1px #5d6b83 !important;
+  }
+  html[data-sky-site="mail.google.com"] :is(header,#gb) input:not(:focus) { outline: none !important; }
+  html[data-sky-site="mail.google.com"] :is(header,#gb) input { color:#f6f8ff !important; }
+  html[data-sky-site="mail.google.com"] [role=button].T-I-KE { color: #f4f6ff !important; }
+}

@@ -4,14 +4,29 @@ Portable personal configuration for Omarchy and basic Arch workstations. This re
 uses an explicit allowlist because it lives at `~/.config`, alongside browser
 profiles, credentials, caches, and other state that must never be published.
 
+## Track this desktop
+
+Open **Omarchy Activity** or run `omarchy-tracker open` to chart daily usage.
+Run `omarchy-tracker review --json` for app priorities, configuration drift,
+recent changes and theme status. [Tracking and privacy](TRACKING.md) explains
+the measurements and controls. [Agent instructions](AGENTS.md) cover updates.
+
 ## Restore on a new machine
 
 ```bash
 git clone git@github.com:LandMineDevelopment/omarchy_configs.git ~/omarchy-configs
 cd ~/omarchy-configs
-./bootstrap.sh --dry-run
-./bootstrap.sh --install-packages
+./bootstrap.sh --profile omarchy --package-set core --dry-run
+./bootstrap.sh --profile omarchy --package-set core
 ```
+
+The first pass installs the shared tools and [core additions](profiles/omarchy/packages.txt).
+Defer [optional apps](profiles/omarchy/later.txt) until wanted. Use
+`./bootstrap.sh --package-set later` for the second pass. Both run the additive
+configuration restore. `--install-packages` alone still selects the full list.
+The default preserves existing files including Omarchy defaults. Inspect
+conflicts and reapply only intended components with `--overwrite` to make the
+saved preferences take effect.
 
 `--profile auto` is the default. It selects the full Omarchy integration when
 `omarchy` and `/usr/share/omarchy` exist; otherwise it selects the standalone
@@ -55,12 +70,37 @@ or account/data restoration runs automatically.
 package manifest and hardware exclusions. Package installation is opt-in, adds
 missing software only, and separates repository packages from AUR packages.
 
-Install and apply the separately versioned theme:
+## Finish an Omarchy move
+
+After reviewing the conflicts, apply the specific components you want. On
+an Omarchy install the shell, Hyprland and app defaults often already exist.
+Preview the exact overwrite first. Log out and in after activation.
 
 ```bash
-omarchy theme install https://github.com/LandMineDevelopment/primary-space
-omarchy theme set primary-space
+./bootstrap.sh --component hypr --component omarchy --component ghostty --overwrite --dry-run
+./bootstrap.sh --component hypr --component omarchy --component ghostty --overwrite
+./configctl theme
+./configctl theme --apply
+omarchy default terminal ghostty
+omarchy default editor nvim
+omarchy default browser brave
+omarchy default dictation superwhisper
+omarchy font set "JetBrainsMono Nerd Font"
+omarchy icons set papercraft
+systemctl --user daemon-reload
+systemctl --user enable --now omarchy-tracker.service
 ```
+
+`theme` previews the pinned [Primary Space](https://github.com/LandMineDevelopment/primary-space)
+checkout. `--apply` uses the reviewed personal copy including its Lua,
+terminal overrides, matching Neovim files and first wallpaper. It refuses
+to replace existing or modified themes. The standard remote installer
+filters executable theme formats. Only grant personal-theme trust to a
+revision you have reviewed. Keep Primary Space in its own repository.
+
+See [app activation](CUSTOM-SETUP.md) for T3 Code, the browser extensions,
+the usage widget and session-aware updates. Credentials, profiles, databases
+and hardware-specific display state require separate setup.
 
 ## Included
 
@@ -84,9 +124,9 @@ reviewed for each target machine.
 
 ## Updating
 
-This checkout is the live `~/.config` worktree on the primary machine. Edit the
-normal application files, review `git status` and `git diff`, then commit only
-intentional changes. To add another config, explicitly allow its narrowest path
+The primary machine keeps the live `~/.config` worktree separate from
+`~/omarchy-configs`. Review and capture from the second checkout so Git
+operations leave the live desktop alone. To add another config, explicitly allow its narrowest path
 in `.gitignore`; never allow an entire application-state directory by default.
 
 `components.conf` is the shared boundary used by the restore and maintenance
@@ -117,6 +157,6 @@ parent repository. Run Git commands from that directory to maintain the theme.
 
 ## Safety
 
-Browser profiles, Signal state, database connection files, cookies, tokens,
+Exclude browser profiles, Signal state, database connection files, cookies, tokens,
 passwords, private keys, `dconf`, caches, logs, runtime sockets, generated state,
 or Omarchy upgrade backups. Keep secret-bearing examples sanitized.

@@ -1,0 +1,32 @@
+:root{color-scheme:dark;--gold:#ffcf78;--line:#2b303c;accent-color:var(--gold)}
+*{box-sizing:border-box}
+body{width:338px;margin:0;background:#090b11;color:#f4f5fa;font:14px/1.45 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between}
+header{padding:17px 18px 14px;background:#0e111a;border-bottom:1px solid var(--line)}
+h1{font-size:19px;letter-spacing:-.6px;font-weight:650;margin:0 auto 0 8px}
+button,label,input{cursor:pointer}
+button{font:12px system-ui;color:#d3dae7;background:#161c28;border:1px solid #394154;border-radius:6px;padding:6px 9px}
+button:hover{color:var(--gold);border-color:var(--gold)}
+main{padding:0 20px 18px}
+.site{border-bottom:1px solid var(--line);padding:16px 0}
+b{display:block;max-width:237px;word-break:break-all;font-weight:550}
+small{display:block;color:#b1bbcf;font-size:12px;margin-top:2px}
+input{margin:0}
+input:focus-visible,button:focus-visible,#options label:has(:focus-visible) img{outline:2px solid #97baff;outline-offset:3px}
+[role=switch]{appearance:none;border-radius:16px;background:#353f52;border:1px solid #616d84;padding:3px;min-width:38px;height:22px}
+[role=switch]::before{content:"";display:block;border-radius:50%;width:14px;height:14px;background:#eef2ff}
+[role=switch]:checked{background:var(--gold);border-color:var(--gold)}
+[role=switch]:checked::before{transform:translateX(16px);background:#16151a}
+[role=switch]:disabled{cursor:default;opacity:.6}
+fieldset{border:0;margin:16px 0 17px;padding:0}
+legend{padding:0;margin-bottom:9px}
+#options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#options label{text-align:center;color:#c4cad8;font-size:12px}
+#options input{position:absolute;clip-path:inset(50%)}
+#options img{display:block;width:100%;height:56px;object-fit:cover;border:1px solid #383e50;border-radius:7px;margin-bottom:6px}
+#options label:hover img{border-color:#a3acbd}
+#options label:has(:checked){color:var(--gold)}
+#options :checked+img{border:2px solid var(--gold)}
+output{font:13px "CaskaydiaMono Nerd Font",monospace;color:var(--gold)}
+#shade{display:block;width:100%;margin:10px 0 16px}
+.convert{padding-top:16px;border-top:1px solid var(--line)}

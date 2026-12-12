@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "Night Sky \u00b7 Primary Space",
+  "description": "A fixed Omarchy backdrop with clear video and readable controls. Toggle it for any site from the toolbar.",
+  "version": "1.0.0",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Night Sky",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "css": [
+        "page.css"
+      ],
+      "js": [
+        "lib/darkreader.js",
+        "contrast.js",
+        "page.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://discord.com/*"
+      ],
+      "css": [
+        "discord.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "backgrounds/*.jpg",
+        "backgrounds/*.png"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

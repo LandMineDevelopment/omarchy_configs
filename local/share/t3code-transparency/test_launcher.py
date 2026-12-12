@@ -14,10 +14,13 @@ spec = importlib.util.spec_from_file_location('launcher', Path(__file__).with_na
 launcher = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(launcher)
 
-MAIN_SOURCE = '''minWidth: 840; minHeight: 620;
+MAIN_SOURCE = '''const window = yield* electronWindow.create({
+    ...initialBounds,
+    minWidth: MIN_MAIN_WINDOW_SIZE.width,
+    minHeight: MIN_MAIN_WINDOW_SIZE.height,
+});
 new electron.BrowserWindow(options);
-execTarget: process.env.APPIMAGE?.trim() || process.execPath,
-const execTarget = getOrElse(environment.appImagePath, () => process.execPath);
+if (options.isForceRunAfter) this.spawnLog(destination, [], env);
 '''
 
 
@@ -63,6 +66,8 @@ class LauncherTests(unittest.TestCase):
                         self.assertEqual(data, b'untouched\x00binary')
                     if name == launcher.MAIN:
                         self.assertIn(b'createWindow(electron, options)', data)
+                        self.assertIn(b'restartAfterUpdate(destination, env)', data)
+                        self.assertIn(b'[Symbol.for("t3code.localTransparency")]: true', data)
                     if name == launcher.HOOK:
                         self.assertEqual(data, (launcher.ROOT / 'local-transparency.cjs').read_bytes())
 
@@ -79,9 +84,9 @@ class LauncherTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             launcher.patch_main(MAIN_SOURCE + 'new electron.BrowserWindow(options)')
 
-    def test_url_handler_changes_fail_closed(self):
+    def test_main_window_call_site_changes_fail_closed(self):
         with self.assertRaises(ValueError):
-            launcher.patch_main(MAIN_SOURCE.replace('const execTarget', 'const changed'))
+            launcher.patch_main(MAIN_SOURCE.replace('...initialBounds', '...otherBounds'))
 
     def test_incompatible_version_launches_official_app_without_cache_environment(self):
         with patch.object(launcher.sys, 'argv', ['launcher', 't3code://app/welcome']), \
@@ -108,7 +113,7 @@ class LauncherTests(unittest.TestCase):
             self.assertEqual(args[1:], ['t3code://app/welcome'])
             self.assertEqual(env['APPIMAGE'], str(launcher.SOURCE))
             self.assertEqual(env['APPDIR'], str(cached))
-            self.assertEqual(env['T3CODE_TRANSPARENCY_LAUNCHER'], str(launcher.LAUNCHER))
+            self.assertEqual(env['T3CODE_DESKTOP_LAUNCHER_PATH'], str(launcher.LAUNCHER))
 
     def test_native_launch_strips_appimage_install_flags_and_node_mode(self):
         with patch.dict(os.environ, {'APPDIR': '/old', 'APPIMAGE': '/old/image',

@@ -44,6 +44,15 @@
 --   },
 -- })
 
+-- Use the lower-right corner for a physical right-click.
+hl.config({
+  input = {
+    touchpad = {
+      clickfinger_behavior = false,
+    },
+  },
+})
+
 -- App-specific touchpad scroll speeds.
 -- o.window("(Alacritty|kitty|foot)", { scroll_touchpad = 1.5 })
 -- o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.2 })

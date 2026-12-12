@@ -2,7 +2,8 @@
 Name=Codex Desktop
 Comment=OpenAI desktop app with Codex
 GenericName=AI assistant
-Exec=/usr/bin/codex-desktop %U
+Exec="@DATA@/codex-primary-space/launch.py" %U
+TryExec=/usr/bin/codex-desktop
 Icon=chatgpt
 Type=Application
 Keywords=Codex;OpenAI;ChatGPT;Coding;

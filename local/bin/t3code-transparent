@@ -1,2 +1,0 @@
-#!/bin/sh
-exec python3 "$HOME/.local/share/t3code-transparency/launcher.py" "$@"

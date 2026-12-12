@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Omarchy Activity
+Comment=Review app usage and installation priorities
+Exec=omarchy-tracker open
+Icon=utilities-system-monitor
+Terminal=false
+Type=Application
+Categories=System;Monitor;
+Keywords=activity;usage;tracking;apps;statistics;

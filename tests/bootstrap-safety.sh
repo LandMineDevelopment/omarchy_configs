@@ -61,6 +61,7 @@ grep -Fq -- '/home/kasey/' "$repo/brave-flags.conf" || fail 'source Brave flags 
 mkdir -p "$test_root/bin" "$repo/profiles/omarchy"
 printf '%s\n' already-installed official-new aur-new > "$repo/packages.txt"
 : > "$repo/profiles/omarchy/packages.txt"
+: > "$repo/profiles/omarchy/later.txt"
 cat > "$test_root/bin/pacman" <<'MOCK'
 #!/usr/bin/env bash
 case "$1:$2" in

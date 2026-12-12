@@ -5,8 +5,10 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck source=lib/components.sh
 source "$repo_root/lib/components.sh"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 dry_run=false
 install_packages=false
+package_set=full
 overwrite=false
 skipped=0
 profile=auto
@@ -16,7 +18,7 @@ declare -A selected_component_names=()
 
 usage() {
   cat <<'EOF'
-Usage: ./bootstrap.sh [--profile auto|omarchy|arch] [--component NAME] [--dry-run] [--overwrite] [--install-packages]
+Usage: ./bootstrap.sh [--profile auto|omarchy|arch] [--component NAME] [--dry-run] [--overwrite] [--install-packages] [--package-set core|later|full]
 
 Restore the repository's portable user configuration into ~/.config.
 Existing differing files are preserved unless --overwrite is passed; replacements
@@ -24,7 +26,8 @@ are backed up first. Hardware-specific files
 under system/ are documented but are never installed automatically. The auto
 profile uses Omarchy when available and otherwise selects basic Arch Linux.
 Repeat --component to restore only named components. Component selection cannot
-be combined with the repository-wide --install-packages operation. Run
+be combined with package installation. --package-set implies --install-packages.
+Choose core for a first pass, later for optional apps or full for both. Run
 `./configctl list` to see the available component names.
 EOF
 }
@@ -34,6 +37,12 @@ while (($#)); do
     --dry-run) dry_run=true ;;
     --overwrite) overwrite=true ;;
     --install-packages) install_packages=true ;;
+    --package-set=*) package_set="${1#*=}"; install_packages=true ;;
+    --package-set)
+      shift
+      (($#)) || { printf '%s\n' 'Missing package set' >&2; exit 2; }
+      package_set="$1"; install_packages=true
+      ;;
     --component=*) requested_components+=("${1#*=}") ;;
     --component)
       shift
@@ -83,6 +92,14 @@ fi
   exit 2
 }
 
+case "$package_set" in
+  full) ;;
+  core|later)
+    [[ "$profile" == omarchy ]] || { echo "Package sets require the Omarchy profile." >&2; exit 2; }
+    ;;
+  *) echo "Choose core, later or full." >&2; exit 2 ;;
+esac
+
 printf 'Using %s profile.\n' "$profile"
 if ((${#requested_components[@]})); then
   printf 'Restoring components: %s\n' "${!selected_component_names[*]}"
@@ -102,16 +119,21 @@ restore_file() {
   [[ -e "$source" || -L "$source" ]] || return 0
   [[ "$source" != "$destination" ]] || return 0
 
-  # Chromium flags do not expand shell variables; render this known local path.
-  if [[ "$source_relative" == brave-flags.conf ]]; then
-    local flags
-    flags="$(cat -- "$source")"
-    flags="${flags//\/home\/kasey\/.local\/share\/brave-media-transparency/$HOME/.local/share/brave-media-transparency}"
-    [[ -n "$rendered_root" ]] || rendered_root="$(mktemp -d)"
-    printf '%s\n' "$flags" > "$rendered_root/brave-flags.conf"
-    chmod --reference="$source" "$rendered_root/brave-flags.conf"
-    source="$rendered_root/brave-flags.conf"
-  fi
+  # Desktop entries and Chromium flags do not expand environment variables.
+  case "$source_relative" in
+    brave-flags.conf|local/share/applications/chatgpt.desktop|local/share/applications/grok-bot.desktop|local/share/applications/t3code.desktop|local/share/applications/t3code-url-handler.desktop)
+      local contents rendered
+      contents="$(cat -- "$source")"
+      contents="${contents//\/home\/kasey\/.local\/share\/brave-media-transparency/"$data_home/brave-media-transparency"}"
+      contents="${contents//@HOME@/"$HOME"}"
+      contents="${contents//@DATA@/"$data_home"}"
+      [[ -n "$rendered_root" ]] || rendered_root="$(mktemp -d)"
+      rendered="$rendered_root/${source_relative##*/}"
+      printf '%s\n' "$contents" > "$rendered"
+      chmod --reference="$source" "$rendered"
+      source="$rendered"
+      ;;
+  esac
 
   # Resolve parents, not the leaf: overwrite must replace a destination symlink
   # itself, never write through it. Refuse parents escaping the target root.
@@ -168,18 +190,23 @@ component_is_selected() {
 
 while IFS= read -r -d '' path; do
   case "$path" in
-    .gitignore|README.md|CUSTOM-SETUP.md|bootstrap.sh|components.conf|configctl|lib/*|packages.txt|profiles/*|system/*|tests/*) continue ;;
+    .gitignore|README.md|AGENTS.md|TRACKING.md|CUSTOM-SETUP.md|bootstrap.sh|components.conf|configctl|lib/*|packages.txt|profiles/*|system/*|tests/*) continue ;;
   esac
   path_is_selected "$path" || continue
-  # The legacy AppImage experiment requires an independent binary; opt in explicitly.
+  # Browser trials and T3 AppImage overrides require explicit selection.
   if ((${#requested_components[@]} == 0)); then
     case "$path" in
-      local/bin/t3code-transparent|local/share/t3code-transparency/*|local/share/applications/t3code.desktop) continue ;;
+      local/share/brave-night-sky/*) continue ;;
+      local/bin/t3code-nightly|local/share/t3code-transparency/*|local/share/applications/t3code.desktop|local/share/applications/t3code-url-handler.desktop) continue ;;
     esac
   fi
 
   if [[ "$profile" == arch ]]; then
     case "$path" in
+      local/share/codex-primary-space/*|local/share/applications/chatgpt.desktop|local/share/applications/Discord.desktop) continue ;;
+      local/share/applications/omarchy-tracker.desktop|local/bin/omarchy-tracker|local/share/omarchy-tracker/*|systemd/user/omarchy-tracker.service) continue ;;
+      folio/*|uwsm/env.d/90-session-power|local/lib/omarchy-session/*|local/bin/omarchy-session-update) continue ;;
+      local/share/grok-bot-primary-space/*|local/share/applications/grok-bot.desktop) continue ;;
       alacritty/*|brave-flags.conf|chromium-flags.conf|ghostty/config|hypr/*|kitty/*|omarchy/*|nvim/lua/plugins/theme.lua) continue ;;
     esac
   fi
@@ -188,7 +215,8 @@ while IFS= read -r -d '' path; do
   [[ ! -e "$repo_root/profiles/$profile/$path" ]] || continue
   case "$path" in
     local/bin/*) restore_file "$path" "${path#local/bin/}" "$HOME/.local/bin" ;;
-    local/share/*) restore_file "$path" "${path#local/share/}" "${XDG_DATA_HOME:-$HOME/.local/share}" ;;
+    local/share/*) restore_file "$path" "${path#local/share/}" "$data_home" ;;
+    local/lib/*) restore_file "$path" "${path#local/lib/}" "$HOME/.local/lib" ;;
     *) restore_file "$path" ;;
   esac
 done < <(git -C "$repo_root" ls-files -z --cached --others --exclude-standard)
@@ -196,7 +224,7 @@ done < <(git -C "$repo_root" ls-files -z --cached --others --exclude-standard)
 profile_prefix="profiles/$profile/"
 while IFS= read -r -d '' path; do
   [[ "$path" == "$profile_prefix"* ]] || continue
-  [[ "$path" == */packages.txt || "$path" == */installed-software.md ]] && continue
+  [[ "$path" == */packages.txt || "$path" == */later.txt || "$path" == */installed-software.md ]] && continue
   path_is_selected "$path" || continue
   restore_file "$path" "${path#"$profile_prefix"}"
 done < <(git -C "$repo_root" ls-files -z --cached --others --exclude-standard)
@@ -218,12 +246,15 @@ if component_is_selected bash && ! grep -Fqx -- "$bash_source" "$HOME/.bashrc" 2
 fi
 
 if $install_packages; then
-  mapfile -t packages < <(
-    grep -Ehiv '^\s*(#|$)' \
-      "$repo_root/packages.txt" \
-      "$repo_root/profiles/$profile/packages.txt" 2>/dev/null \
-      | sort -u
-  )
+  manifests=()
+  if [[ "$package_set" != later ]]; then
+    manifests+=("$repo_root/packages.txt" "$repo_root/profiles/$profile/packages.txt")
+  fi
+  if [[ "$profile" == omarchy && "$package_set" != core ]]; then
+    manifests+=("$repo_root/profiles/omarchy/later.txt")
+  fi
+  mapfile -t packages < <(grep -Ehiv '^\s*(#|$)' "${manifests[@]}" | sort -u)
+  printf 'Package set: %s\n' "$package_set"
   if $dry_run; then
     printf 'Would install packages: %s\n' "${packages[*]}"
   else
@@ -273,7 +304,6 @@ fi
 cat <<'EOF'
 
 On Omarchy, the Primary Space theme is maintained as its own Git repository.
-Install it with `omarchy theme install https://github.com/LandMineDevelopment/primary-space`
-and apply it with `omarchy theme set primary-space`. The Arch profile includes
+Review and run `./configctl theme` for the pinned personal version. The Arch profile includes
 standalone Primary Space colors and does not require Omarchy theme state.
 EOF

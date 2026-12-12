@@ -1,0 +1,5 @@
+# Give the updater's unqualified omarchy-system call the session-aware action.
+case "$PATH" in
+  "$HOME/.local/lib/omarchy-session/power-path" | "$HOME/.local/lib/omarchy-session/power-path":*) ;;
+  *) export PATH="$HOME/.local/lib/omarchy-session/power-path${PATH:+:$PATH}" ;;
+esac

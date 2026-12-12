@@ -4,6 +4,14 @@ These are source/configuration payloads, not a clone of the workstation's privat
 No browser profiles, authentication, agent histories, saved window sessions, databases,
 AppImages, compiled compositor plugins, old backups, or private project services are included.
 
+## App usage and configuration changes
+
+The tracker component adds a launcher, a command and a systemd user unit on
+Omarchy. See [TRACKING.md](TRACKING.md) for opt-in activation and review.
+The same login continues to run the existing shell and idle plugin.
+Ghostty, Superwhisper, the Folio column view and the KEF USB audio override
+are tracked. The audio rule matches only the named speaker family.
+
 ## Shell and idle behavior
 
 `omarchy/shell.json` uses the reviewed `kasey.idle` service plugin and
@@ -35,6 +43,15 @@ the last session before restoration. A new installation has no session snapshot 
 restore. Use `omarchy-session deps` and `omarchy-session --help` to inspect support.
 No session is restored or window closed by bootstrap itself.
 
+The updated restore recognizes installed desktop entries via python-gobject
+and GioUnix, uses xdg-terminal-exec for Foot and lets Brave reopen its own
+session at login. The Omarchy update entry uses `omarchy-session-update`.
+The UWSM fragment puts the reviewed power wrappers on the graphical PATH.
+An unqualified desktop reboot, shutdown or logout now attempts a workspace
+save and graceful Brave exit first. Explicit command options pass through.
+Check with `~/.local/bin/omarchy-session-update --dry-run`. Do not issue a
+real power action for verification.
+
 ## Brave experimental transparency
 
 The `brave-transparency` component archives the active extension 0.2.54 source,
@@ -61,21 +78,45 @@ they are not the installed runtime. The old Brave workaround rollback hook is ar
 as `brave-wayland-autofix.reference`, not installed as an update hook, because its
 unconditional launcher deletion can erase another custom browser launcher.
 
+## Night Sky, Discord, Codex and Grok Bot
+
+The optional `night-sky` component captures the separate browser wallpaper
+extension with Discord styles and a licensed Dark Reader build. Review
+its access to HTTP and HTTPS pages before enabling it. Restore its files
+with `./bootstrap.sh --component night-sky` and use the browser's Load
+unpacked action on `~/.local/share/brave-night-sky`. Use one browser styling
+extension at a time. No browser profile or site exceptions are copied.
+Night Sky supplies a fixed backdrop without loading a compositor plugin.
+
+The Omarchy `codex-theme` and `grok-theme` components install launchers and
+source. The matching packages must be installed. Codex uses a bundled fixed
+backdrop. Grok Bot uses transparent main windows. Hyprland keeps the foreground
+opaque for readability. Launch from the menu after quitting the previous
+instance. Both launchers work on disposable private copies, preserve the
+installed package, and fall back to stock on unsupported versions.
+See the [Codex](local/share/codex-primary-space/README.md) and
+[Grok](local/share/grok-bot-primary-space/README.md) notes for tests and rollback.
+
 ## T3 Code transparency
 
-The current packaged T3 protocol handler is retained separately from the optional
-AppImage transparency experiment. `t3code-transparent` invokes the reviewed source
-payload and expects an independently installed official AppImage at
-`~/.local/opt/t3code-nightly/T3-Code.AppImage`. The AppImage and extraction cache are
-excluded. A local `t3code.desktop` entry selects this optional launcher; review or
-select the `t3-transparency` component explicitly only when using that AppImage.
-It is excluded from the default full restore to avoid installing an unusable launcher.
+On a new machine, install the official AppImage before opting into the local
+launcher. The Omarchy installer migrates away from the old packaged T3 and
+can remove existing T3 packages. Do not run this migration inside a session
+that depends on them without planning that transition.
 
-The patch is guarded by known upstream constructor signatures. Newer versions can
-require source review. The launcher preserves the original AppImage and creates a
-separate cached extraction. It does not patch the packaged `/usr/lib/t3code-nightly`
-application. Existing local desktop files are preserved by bootstrap's default policy.
-The optional source includes isolated Python/Node tests. No T3 process is restarted.
+```sh
+omarchy install ai t3 code nightly --no-launch
+./bootstrap.sh --component t3-transparency --overwrite --dry-run
+./bootstrap.sh --component t3-transparency --overwrite
+```
+
+The full restore excludes the override. The default protocol shim opens
+`t3code.desktop` instead of assuming an old package path. The optional
+launcher reads `~/.local/share/t3code/T3-Code.AppImage` and prepares a separate
+cache with a translucent main window. The app's own updater keeps the original
+target. Use `~/.local/bin/t3code-nightly --stock` to bypass the patch.
+See [the launcher's notes](local/share/t3code-transparency/README.md).
+No T3 process is restarted by bootstrap.
 
 ## Streaming and notifications
 

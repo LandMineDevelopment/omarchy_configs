@@ -51,7 +51,8 @@ SINGLETON_CLASSES = {
     "slack", "discord", "signal", "signal-desktop", "obsidian", "thunderbird", "keepassxc",
     "org.keepassxc.keepassxc", "telegram-desktop", "org.telegram.desktop",
 }
-TERMINAL_CLASSES = {"com.mitchellh.ghostty", "ghostty", "alacritty"}
+OMARCHY_TERMINALS = {"org.omarchy.terminal", "org.codeberg.dnkl.foot", "foot"}
+TERMINAL_CLASSES = {"com.mitchellh.ghostty", "ghostty", "alacritty", *OMARCHY_TERMINALS}
 REQUIRED_COMMANDS = ("hyprctl",)
 VERBOSE = False
 
@@ -1718,16 +1719,19 @@ def apply_saved_state(target: dict, before_addresses: set[str]) -> tuple[str, in
     if not address:
         return "", 0
     before_addresses.add(address)
+    return address, place_window(target, win)
+
+
+def place_window(target: dict, win: dict) -> int:
+    address = win["address"]
     failed_dispatches = 0
 
     ws = workspace_spec(target)
-    if ws.startswith("special:"):
+    if ws != workspace_spec(win):
         if not hypr("dispatch", "movetoworkspacesilent", f"{ws},address:{address}", retries=2):
             failed_dispatches += 1
-        return address, failed_dispatches
-
-    if not hypr("dispatch", "movetoworkspacesilent", f"{ws},address:{address}", retries=2):
-        failed_dispatches += 1
+    if ws.startswith("special:"):
+        return failed_dispatches
 
     # Best-effort: geometry restore is useful mostly for floating windows. Tiled
     # windows are intentionally left to Hyprland's layout. Avoid focuswindow here
@@ -1741,7 +1745,7 @@ def apply_saved_state(target: dict, before_addresses: set[str]) -> tuple[str, in
             failed_dispatches += 1
         if len(at) == 2 and not hypr("dispatch", "movewindowpixel", f"exact {at[0]} {at[1]},address:{address}", retries=2):
             failed_dispatches += 1
-    return address, failed_dispatches
+    return failed_dispatches
 
 
 def active_window() -> dict:
@@ -2225,6 +2229,31 @@ def terminal_exec_argv(restore_argv: list[str]) -> list[str]:
     return ["bash", "-lc", '"$@"; exec "${SHELL:-/bin/bash}" -l', "omarchy-session-restore", *restore_argv]
 
 
+def installed_desktop_entry(window_class: str) -> str:
+    """Find a launcher by app ID or StartupWMClass, never by saved process argv."""
+    if not window_class or not shutil.which("uwsm"):
+        return ""
+    try:
+        import gi
+        gi.require_version("GioUnix", "2.0")
+        from gi.repository import Gio, GioUnix
+    except (ImportError, ValueError):
+        return ""
+
+    matching_classes = []
+    for app in Gio.AppInfo.get_all():
+        if not isinstance(app, GioUnix.DesktopAppInfo) or app.get_is_hidden():
+            continue
+        entry = app.get_id()
+        if not entry:
+            continue
+        if entry.lower() == f"{window_class}.desktop":
+            return entry
+        if (app.get_startup_wm_class() or "").lower() == window_class:
+            matching_classes.append(entry)
+    return matching_classes[0] if len(matching_classes) == 1 else ""
+
+
 def launch_command(win: dict) -> tuple[list[str] | None, str]:
     cls = lc_class(win)
     workdir = win.get("restoreWorkdir") or ""
@@ -2247,10 +2276,18 @@ def launch_command(win: dict) -> tuple[list[str] | None, str]:
             cmd.append(f"--working-directory={workdir}")
         if restore_argv:
             cmd.extend(["-e", *terminal_exec_argv(restore_argv)])
+    elif cls in OMARCHY_TERMINALS:
+        cmd = ["xdg-terminal-exec", f"--app-id={win['class']}"]
+        if workdir and Path(workdir).is_dir():
+            cmd.append(f"--dir={workdir}")
+        if restore_argv := terminal_restore_argv(win):
+            cmd.extend(["-e", *terminal_exec_argv(restore_argv)])
     elif cls in {"chromium", "chromium-browser"}:
         cmd = ["chromium", *browser_profile_args(win)]
     elif cls in {"brave-browser", "brave"}:
         cmd = ["brave", *browser_profile_args(win)]
+        if os.environ.get("OMARCHY_SESSION_BOOT_RESTORE") == "1":
+            cmd.append("--restore-last-session")
     elif cls in {"google-chrome", "google-chrome-stable"}:
         cmd = ["google-chrome-stable", *browser_profile_args(win)]
     elif cls in {"firefox", "firefoxdeveloperedition"}:
@@ -2277,7 +2314,10 @@ def launch_command(win: dict) -> tuple[list[str] | None, str]:
         cmd = ["code", workdir] if workdir and Path(workdir).is_dir() else ["code"]
 
     if not cmd:
-        return None, f"unknown app class: {win.get('class')} — {win.get('title')}"
+        desktop_entry = installed_desktop_entry(cls)
+        if not desktop_entry:
+            return None, f"unknown app class: {win.get('class')} — {win.get('title')}"
+        return [desktop_entry], ""
     if not shutil.which(cmd[0]):
         return None, f"missing command for {win.get('class')}: {cmd[0]}"
     return cmd, ""
@@ -2299,6 +2339,29 @@ def launch_result(win: dict) -> str:
 
 def launch(win: dict) -> bool:
     return launch_result(win) == "launched"
+
+
+def native_brave_targets(targets: list[dict]) -> dict[str, list[dict]]:
+    profiles: dict[str, list[dict]] = {}
+    if os.environ.get("OMARCHY_SESSION_BOOT_RESTORE") == "1":
+        for target in targets:
+            if lc_class(target) in {"brave", "brave-browser"} and target.get("address"):
+                profiles.setdefault(restore_key(target), []).append(target)
+    return profiles
+
+
+def wait_for_brave_windows(targets: list[dict]) -> dict[str, dict]:
+    deadline = time.monotonic() + 10
+    while True:
+        matches = match_existing_windows(targets, collect_windows())
+        if len(matches) == len(targets) and all(
+            normalized_window_title(matches[target["address"]]) == normalized_window_title(target)
+            for target in targets
+        ):
+            return matches
+        if time.monotonic() >= deadline:
+            return matches
+        time.sleep(0.25)
 
 
 def planned_group_count(targets: list[dict]) -> int:
@@ -2688,6 +2751,7 @@ def restore_dry_run(path: Path, selection: dict | None = None) -> None:
     skipped_unknown = 0
     duplicate_singletons_unsupported = 0
     planned_actions: dict[str, str] = {}
+    brave_followers = {win["address"] for profile in native_brave_targets(targets).values() for win in profile[1:]}
 
     print(f"Restore dry-run{f' for {human_path(path)}' if VERBOSE else ''}")
     selection_note = f" selected from {total_targets}" if len(targets) != total_targets else ""
@@ -2706,6 +2770,10 @@ def restore_dry_run(path: Path, selection: dict | None = None) -> None:
         key = restore_key(win)
         label = f"{window_summary(win)} [item {win.get('_restoreItemIndex')}]"
         address = win.get("address") or ""
+        if address in brave_followers:
+            planned_actions[address] = "would_launch"
+            print(f"  would place from Brave's saved browser session: {label}")
+            continue
         if address in duplicate_singletons:
             duplicate_singletons_unsupported += 1
             if address:
@@ -2812,6 +2880,7 @@ def restore(path: Path, *, save_undo: bool = True, selection: dict | None = None
     current_windows = collect_windows()
     before_active = active_session_snapshot(current_windows)
     before_addresses = {w.get("address") or "" for w in current_windows}
+    startup_addresses = before_addresses.copy()
     existing_matches = match_existing_windows(targets, current_windows)
     duplicate_singletons = duplicate_singleton_addresses(targets)
     monitors_restored, monitor_failures = restore_workspace_monitors(targets)
@@ -2826,8 +2895,51 @@ def restore(path: Path, *, save_undo: bool = True, selection: dict | None = None
     launched_windows: list[dict] = []
     target_outcomes: list[dict] = []
 
+    # Brave restores tabs and creates all the windows for a profile itself.
+    # Launch it before ordinary apps or web apps can start the browser first.
+    brave_addresses: set[str] = set()
+    for profile in native_brave_targets(targets).values():
+        brave_addresses.update(win["address"] for win in profile)
+        already_running = any(win["address"] in existing_matches for win in profile)
+        status = "already_open" if already_running else launch_result(profile[0])
+        matches = wait_for_brave_windows(profile) if status in {"already_open", "launched"} else {}
+        if status == "dispatch_failed":
+            launch_dispatch_failed += 1
+        for win in profile:
+            client = matches.get(win["address"])
+            if not client:
+                skipped_unknown += status == "skipped"
+                launched_undetected += status in {"already_open", "launched"}
+                target_outcomes.append(target_outcome_record(
+                    win, "launched_undetected" if status in {"already_open", "launched"} else status,
+                    detail="Brave did not reopen this saved window",
+                ))
+                continue
+            address = client["address"]
+            before_addresses.add(address)
+            failures = place_window(win, client)
+            state_dispatch_failed += failures
+            if address in startup_addresses:
+                skipped_open += 1
+                outcome = "already_open"
+            else:
+                launched += 1
+                outcome = "launched_detected"
+                launched_windows.append({
+                    "address": address,
+                    "class": win.get("class"),
+                    "title": win.get("title"),
+                    "workspace": workspace_spec(win),
+                    "restoreKey": restore_key(win),
+                })
+            target_outcomes.append(target_outcome_record(
+                win, outcome, current_address=address, dispatch_failures=failures
+            ))
+
     for win in targets:
         saved_address = win.get("address") or ""
+        if saved_address in brave_addresses:
+            continue
         if saved_address in duplicate_singletons:
             duplicate_singletons_unsupported += 1
             target_outcomes.append(target_outcome_record(
@@ -2838,8 +2950,11 @@ def restore(path: Path, *, save_undo: bool = True, selection: dict | None = None
             continue
         if saved_address in existing_matches:
             skipped_open += 1
+            client = existing_matches[saved_address]
+            failures = place_window(win, client) if os.environ.get("OMARCHY_SESSION_BOOT_RESTORE") == "1" else 0
+            state_dispatch_failed += failures
             target_outcomes.append(target_outcome_record(
-                win, "already_open", current_address=existing_matches[saved_address].get("address") or ""
+                win, "already_open", current_address=client["address"], dispatch_failures=failures
             ))
             continue
         launch_status = launch_result(win)
