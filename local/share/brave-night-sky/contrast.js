@@ -86,7 +86,8 @@ function createSkyContrast(queue) {
         if (box.width < 32 || box.height < 12) continue;
         const wrapper = el.parentElement;
         const label = wrapper && getComputedStyle(wrapper);
-        const framed = label && parseFloat(label.borderTopWidth)>0 && wrapper.offsetHeight <= box.height + 28;
+        const framed = label && wrapper.offsetHeight <= box.height + 28 &&
+          (parseFloat(label.borderTopWidth)>0 || wrapper.matches('label:has(span)'));
         updates.push([el,'skyField',framed ? 'nested-'+target : target]);
       }
       if (button && !el.dataset.skyButton && parseFloat(s.borderTopWidth) === 0 && s.boxShadow === 'none' && s.backgroundImage === 'none') {

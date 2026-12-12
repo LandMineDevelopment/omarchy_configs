@@ -26,8 +26,8 @@
     outline-offset: -1px !important;
   }
   html[data-night-sky] [data-sky-field]::placeholder {
+    /* Floating labels often hide a second hint until the field is focused. */
     color: var(--ns-hint) !important;
-    opacity: 1 !important;
   }
   /* Protect artwork that was designed for a light canvas. */
   html[data-night-sky="light"]:not([data-sky-site="mail.google.com"]) :is(header,nav,[role=banner],a[href="/"],[class*="nav-logo" i])
@@ -72,6 +72,16 @@
     box-shadow: 0 0 0 2px #12131a !important;
   }
 
+  /* Keep focus outside a floating label instead of crossing the label text. */
+  html[data-night-sky] label > input[data-sky-field^="nested"]:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  html[data-night-sky] label:has(> input[data-sky-field^="nested"]:focus-visible) {
+    outline: 2px solid #ffce70 !important;
+    outline-offset: 6px !important;
+  }
+
   /* YouTube theatre mode paints its own opaque stage. Only change the
      backdrop, not video geometry, subtitles, overlays or player controls. */
   html[data-night-sky][data-sky-youtube]:not(:fullscreen):not(:has(:fullscreen))
@@ -91,14 +101,12 @@
   }
 
   html[data-sky-site="monkeytype.com"] #wordsWrapper {
+    --sub-color: #adb5c7 !important;
     background-color: rgba(0,0,0,.8) !important;
     box-shadow: 0 0 0 8px rgba(0,0,0,.8) !important;
   }
   html[data-sky-site="workspace.google.com"] :is(.TemplateJumplinks_link span, .TemplateHeader_headerNavGroupButton) {
     color: #f2f4f9 !important;
-  }
-  html[data-sky-site="monkeytype.com"] #wordsWrapper {
-    --sub-color: #adb5c7 !important;
   }
   /* Mail can paint a bright user-selected image underneath its toolbar. */
   html[data-sky-site="mail.google.com"] header[role=banner],
