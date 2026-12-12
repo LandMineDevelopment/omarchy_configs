@@ -1,17 +1,20 @@
-# Software audit — 2026-11-16
+# Software audit — 2026-12-11
 
 The manifest records explicitly installed personal software against the installed
 Omarchy base and supplementary package lists. It deliberately does not turn the
 whole pacman database into a restore requirement. `packages.txt` contains shared
 requirements for the tracked configuration; `profiles/omarchy/packages.txt` adds
-personal Omarchy applications. Packages already present should be left installed
+first-pass personal Omarchy applications. `profiles/omarchy/later.txt` holds optional additions. Packages already present should be left installed
 without reinstalling or changing providers. Nothing should be removed by restore.
 
 ## Personal applications
 
 The Omarchy manifest includes 1Password and its CLI, Brave, DBeaver, Kdenlive,
 OBS Studio, Once, Codex desktop, Rainfrog, Signal, Spotify, Steam, Sunshine,
-Synology Drive, T3 Code nightly, Tailscale, Typora, and Xournal++. It also records
+Synology Drive, Grok Bot, Moonlight, Tailscale, Typora, and Xournal++.
+T3 Code nightly now uses the Omarchy AppImage installer. See
+[custom activation](../../CUSTOM-SETUP.md). The current .NET runtime comes
+from the Omarchy base. The obsolete version 9 pin is gone. It also records
 explicit development tools, PostgreSQL, Rustup, compilers, language support,
 fonts, and CLI utilities. Synology Drive is installed from outside the configured
 pacman repositories and requires an AUR helper; it must not be sent blindly to
@@ -58,6 +61,13 @@ launchers, session state, absolute project paths, and credentials. Desktop webap
 launchers likewise do not require copying browser profiles or account state.
 
 ## Re-auditing
+
+Start with `./configctl review --json`. The core and later manifests are
+human choices. The initial split defers media creation, games, extra desktop
+clients and specialist tools without labeling them unused. Move a package
+between files after checking its use, dependencies and purpose. Keep shared
+requirements and machine-specific exclusions separate.
+
 
 Compare `pacman -Qqe` with `/usr/share/omarchy/install/omarchy-base.packages`
 and `omarchy-other.packages`, then review every remaining item. The latter list

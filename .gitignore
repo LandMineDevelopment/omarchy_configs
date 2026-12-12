@@ -225,7 +225,11 @@ omarchy/themes/
 
 !tests/bootstrap-safety.sh
 
+!AGENTS.md
+!TRACKING.md
 !lib/primary-space.sh
+!tests/test_tracker.py
+!tests/portable-desktop.sh
 !xdg-terminals.list
 !folio/
 !folio/folio.conf
@@ -251,6 +255,15 @@ omarchy/themes/
 !local/share/grok-bot-primary-space/dark.css
 !local/share/grok-bot-primary-space/launch.py
 !local/share/grok-bot-primary-space/test_launch.py
+!local/bin/omarchy-tracker
+!local/share/omarchy-tracker/
+!local/share/omarchy-tracker/idle.c
+!local/share/omarchy-tracker/activity.py
+!local/share/omarchy-tracker/drift.py
+!local/share/omarchy-tracker/tracker.py
+!systemd/user/omarchy-tracker.service
+!local/share/omarchy-tracker/dashboard.py
+!local/share/applications/omarchy-tracker.desktop
 !local/share/applications/Discord.desktop
 !local/share/codex-primary-space/
 !local/share/codex-primary-space/README.md

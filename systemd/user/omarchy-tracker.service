@@ -1,0 +1,19 @@
+[Unit]
+Description=Private Omarchy app activity and configuration journal
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/omarchy-tracker collect
+Restart=on-failure
+RestartSec=20
+UMask=0077
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=graphical-session.target

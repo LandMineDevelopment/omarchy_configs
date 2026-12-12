@@ -9,6 +9,9 @@ usage() {
   cat <<'EOF'
 Usage:
   ./configctl list
+  ./configctl review [--days N] [--json]
+  ./configctl capture TRACKED-PATH
+  ./configctl ack TRACKED-PATH [...]
   ./configctl theme [--apply]
   ./configctl status COMPONENT
   ./configctl diff COMPONENT [REVISION]
@@ -29,6 +32,10 @@ command_name="${1:-}"
 shift
 
 case "$command_name" in
+  review|capture|ack|report|chart|changes|timeline|note)
+    export OMARCHY_CONFIG_REPO="$repo_root"
+    exec python3 -B "$repo_root/local/share/omarchy-tracker/tracker.py" "$command_name" "$@"
+    ;;
   theme) exec bash "$repo_root/lib/primary-space.sh" "$@" ;;
 esac
 
