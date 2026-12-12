@@ -13,6 +13,7 @@ from pathlib import Path
 
 
 DEBOUNCE_SECONDS = 3.0
+GEOMETRY_CHECK_SECONDS = 10.0
 SAVE_EVENTS = {
     "activewindowv2",
     "workspacev2",
@@ -126,12 +127,14 @@ def watch() -> int:
     selector.register(connection, selectors.EVENT_READ)
     buffer = b""
     deadline: float | None = None
+    geometry_check = time.monotonic() + GEOMETRY_CHECK_SECONDS
     last_fingerprint = semantic_fingerprint()
     print(f"Watching Hyprland session changes on {path}", flush=True)
 
     try:
         while True:
-            timeout = None if deadline is None else max(0.0, deadline - time.monotonic())
+            next_check = geometry_check if deadline is None else min(geometry_check, deadline)
+            timeout = max(0.0, next_check - time.monotonic())
             ready = selector.select(timeout)
 
             if ready:
@@ -145,9 +148,12 @@ def watch() -> int:
                     event = raw_event.decode(errors="replace")
                     if event_requires_save(event):
                         deadline = time.monotonic() + DEBOUNCE_SECONDS
-                continue
 
-            if deadline is None or time.monotonic() < deadline:
+            now = time.monotonic()
+            if now < geometry_check and (deadline is None or now < deadline):
+                continue
+            geometry_check = now + GEOMETRY_CHECK_SECONDS
+            if deadline is not None and now < deadline:
                 continue
 
             deadline = None

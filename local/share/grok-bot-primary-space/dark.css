@@ -1,0 +1,43 @@
+/* One dimming layer under the entire UI. No opacity on text or ancestors. */
+:root[data-theme="cursor-dark"]:not([data-sand-spotlight]) {
+  background-color: rgb(0 0 0 / 72%) !important;
+}
+
+:root[data-theme="cursor-dark"],
+.sand-shell[data-theme="cursor-dark"] {
+  --sand-bg-pane: transparent !important;
+  --sand-bg-chrome: transparent !important;
+  --sand-bg-sidebar: transparent !important;
+  --cursor-bg-sidebar: transparent !important;
+}
+
+/* Keep popup text separate from the conversation behind it. */
+:root[data-theme="cursor-dark"] :is(dialog, [role="dialog"], [role="menu"], [role="listbox"], [popover]) {
+  --sand-bg-pane: #090b11 !important;
+  --sand-bg-chrome: #090b11 !important;
+  --sand-bg-sidebar: #090b11 !important;
+}
+
+:root[data-theme="cursor-dark"],
+[data-shared-bot-ui-theme][data-theme="cursor-dark"] {
+  --sand-bg-elevated: #090b11 !important;
+  --sand-bg-elevated-hover: #141820 !important;
+  --sand-fill-bubble-agent: #05070d !important;
+  --sand-bg-secondary: #0c1018 !important;
+  --sand-bg-tertiary: #090c12 !important;
+  --sand-text-primary: #fff !important;
+  --sand-text-secondary: #c7ccd6 !important;
+  --sand-text-tertiary: #a3abbc !important;
+  --sand-text-quaternary: #8c94a4 !important;
+  --sand-icon-primary: #f4f5fa !important;
+  --sand-icon-secondary: #c7ccd6 !important;
+  --sand-icon-tertiary: #acb4c5 !important;
+  --sand-icon-quaternary: #979faf !important;
+  --sand-border-primary-translucent: #626d80 !important;
+  --sand-border-secondary-translucent: #383f4d !important;
+}
+
+:root[data-theme="cursor-dark"] :is(input, textarea):not(:disabled, :focus)::placeholder {
+  color: #acb4c5 !important;
+  opacity: 1 !important;
+}

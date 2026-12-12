@@ -1,6 +1,19 @@
 "use strict";
 
 const fs = require("node:fs");
+const { execFileSync } = require("node:child_process");
+
+exports.restartAfterUpdate = function (destination, env) {
+  const launcher = env.T3CODE_DESKTOP_LAUNCHER_PATH;
+  if (!launcher || destination !== env.APPIMAGE) {
+    throw new Error("T3 Code update destination does not match the transparency launcher");
+  }
+  // The replacement must outlive the old app's service and wait for Electron's lock.
+  execFileSync("/usr/bin/systemd-run", [
+    "--user", "--collect", `--unit=t3code-after-update-${process.pid}`,
+    "--", launcher, "--after-update", String(process.pid),
+  ], { stdio: "ignore" });
+};
 
 // One tint layer beneath the UI. Changing alpha here never changes text opacity.
 const css = `
@@ -26,12 +39,11 @@ body, #root, .bg-background, .bg-chrome, .bg-sidebar {
 `;
 
 exports.createWindow = function (electron, options) {
-  const main = options.minWidth === 840 && options.minHeight === 620 &&
-    options.autoHideMenuBar === true && options.webPreferences?.preload;
-  if (!main) return new electron.BrowserWindow(options);
+  if (!options[Symbol.for("t3code.localTransparency")]) return new electron.BrowserWindow(options);
   const smoke = process.env.T3CODE_TRANSPARENCY_SMOKE;
+  const { [Symbol.for("t3code.localTransparency")]: marker, ...nativeOptions } = options;
   const win = new electron.BrowserWindow({
-    ...options, transparent: true, backgroundColor: "#00000000",
+    ...nativeOptions, transparent: true, backgroundColor: "#00000000",
     ...(smoke ? { show: false } : {}),
   });
   const nativeBackground = win.setBackgroundColor.bind(win);
@@ -46,7 +58,15 @@ exports.createWindow = function (electron, options) {
     try {
       await win.webContents.insertCSS(css, { cssOrigin: "user" });
       if (smoke) {
-        const details = await win.webContents.executeJavaScript(`(() => {
+        const details = await win.webContents.executeJavaScript(`(async () => {
+          const canvas = ${JSON.stringify(process.env.T3CODE_TRANSPARENCY_SMOKE_CANVAS || "")};
+          if (canvas) {
+            for (let attempt = 0; attempt < 60; attempt++) {
+              const style = getComputedStyle(document.documentElement);
+              if (style.getPropertyValue("--background").trim().toLowerCase() === canvas) break;
+              await new Promise(resolve => setTimeout(resolve, 200));
+            }
+          }
           const text = document.createElement('p');
           text.textContent = 'Transparency smoke test: fully opaque text';
           text.style.cssText = 'color:white;font:24px monospace;position:fixed;top:120px;left:40px;z-index:99999';
@@ -66,6 +86,9 @@ exports.createWindow = function (electron, options) {
             composerBackground: getComputedStyle(composer, '::before').backgroundColor,
             composerOpacity: getComputedStyle(composer).opacity,
             background: getComputedStyle(document.documentElement).backgroundColor,
+            themeCanvas: getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
+            themeChrome: getComputedStyle(document.documentElement).getPropertyValue("--chrome").trim(),
+            themeAccent: getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
             bodyBackground: getComputedStyle(document.body).backgroundColor,
             textOpacity: getComputedStyle(text).opacity,
             textColor: getComputedStyle(text).color,

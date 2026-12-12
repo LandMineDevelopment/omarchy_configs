@@ -36,4 +36,7 @@
   "system.logout": {"icon":"󰍃","label":"Logout","action":"$HOME/.local/bin/omarchy-session-system-action logout"},
   "system.reboot": {"icon":"󰜉","label":"Reboot","action":"$HOME/.local/bin/omarchy-session-system-action reboot"},
   "system.shutdown": {"icon":"󰐥","label":"Shutdown","action":"$HOME/.local/bin/omarchy-session-system-action shutdown"},
+
+  // Keep the stock update UI and route its confirmed reboot through session save.
+  "update.omarchy": {"icon":"","iconFont":"omarchy","label":"Omarchy","important":true,"action":"omarchy-launch-floating-terminal-with-presentation $HOME/.local/bin/omarchy-session-update"},
 }

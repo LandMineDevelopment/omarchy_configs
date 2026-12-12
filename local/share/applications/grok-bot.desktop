@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Grok Bot
+Comment=Grok Bot desktop agent
+Exec="@DATA@/grok-bot-primary-space/launch.py" %U
+TryExec=/usr/bin/grok-bot
+Icon=grok-bot
+Terminal=false
+Type=Application
+Categories=Development;
+MimeType=x-scheme-handler/grokbot;x-scheme-handler/sand;
+StartupWMClass=grok-bot
+StartupNotify=true
+Keywords=Grok;AI;Agent;

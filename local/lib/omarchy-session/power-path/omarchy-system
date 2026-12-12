@@ -1,0 +1,16 @@
+#!/bin/bash
+
+command_name=${0##*/}
+action=""
+if [[ $command_name == omarchy-system && $# == 1 ]]; then
+  case "$1" in reboot|shutdown|logout) action=$1 ;; esac
+elif [[ $# == 0 && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  case "$command_name" in reboot) action=reboot ;; poweroff) action=shutdown ;; esac
+fi
+
+if [[ -n $action ]]; then
+  exec "$HOME/.local/bin/omarchy-session-system-action" "$action"
+fi
+
+# Preserve help, firmware, explicit options, and non-desktop reboot/poweroff.
+exec "/usr/bin/$command_name" "$@"

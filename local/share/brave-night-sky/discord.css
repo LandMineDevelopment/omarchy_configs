@@ -1,0 +1,148 @@
+/* Keep Discord's layout, badges, media, voice controls and shortcuts native.
+   Only style the web app. The marketing site uses regular Night Sky colors. */
+@media screen and (forced-colors: none) {
+  html[data-night-sky="discord"] {
+    --tty-font: "CaskaydiaMono Nerd Font", "Cascadia Mono", monospace;
+    --tty-line: #426398;
+    --tty-gold: #ffcc66;
+    --tty-cyan: #80e6e6;
+    color-scheme: dark;
+
+    &, & body, & #app-mount, & #app-mount :is(.theme-dark,.theme-darker,.theme-light,.theme-midnight,.theme-amoled,.visual-refresh) {
+      --font-primary: var(--tty-font) !important;
+      --font-display: var(--tty-font) !important;
+      --font-code: var(--tty-font) !important;
+      --background-primary: transparent !important;
+      --background-secondary: #02050ab8 !important;
+      --background-secondary-alt: #080d16 !important;
+      --background-tertiary: #03060ab8 !important;
+      --background-base-lowest: transparent !important;
+      --background-base-lower: transparent !important;
+      --background-base-low: transparent !important;
+      --background-surface-high: #0b111c !important;
+      --background-surface-higher: #101825 !important;
+      --background-surface-highest: #151f2f !important;
+      --background-floating: #0b1019 !important;
+      --background-modifier-hover: #182336 !important;
+      --background-modifier-selected: #3d3018 !important;
+      --background-mod-subtle: #141e30 !important;
+      --background-mod-normal: #19263b !important;
+      --background-mod-strong: #243450 !important;
+      --text-normal: #f4f5fa !important;
+      --text-default: #f4f5fa !important;
+      --text-primary: #f4f5fa !important;
+      --text-muted: #adb8cf !important;
+      --text-secondary: #c1cbe0 !important;
+      --text-subtle: #b9c7df !important;
+      --text-link: #80e6e6 !important;
+      --header-primary: #fff !important;
+      --header-secondary: #c6d2e9 !important;
+      --channels-default: #c7d3e7 !important;
+      --channel-icon: #8aafff !important;
+      --interactive-normal: #c4cfe4 !important;
+      --interactive-text-default: #e7ebf5 !important;
+      --interactive-active: var(--tty-gold) !important;
+      --interactive-hover: #fff !important;
+      --border-subtle: #223756 !important;
+      --border-normal: var(--tty-line) !important;
+      --input-background: #070c14 !important;
+      --channeltextarea-background: #070c14 !important;
+      --radius-sm: 3px !important;
+      --radius-md: 4px !important;
+      --radius-lg: 5px !important;
+      --radius-xl: 6px !important;
+    }
+    & :is(body,#app-mount,#app-mount [class^="app_"],#app-mount [class^="bg_"],#app-mount [class^="layers_"],
+      #app-mount [class^="layer_"],#app-mount [class^="base_"],#app-mount [class^="chat_"],
+      #app-mount [class^="chatContent_"],#app-mount [class^="peopleColumn_"],#app-mount [class^="standardSidebarView_"],
+      #app-mount [class^="contentRegion_"],#app-mount [class^="scroller_"],#app-mount [class^="privateChannels_"]) {
+      background-color: transparent !important;
+    }
+    & #app-mount :is(button,input,textarea,h1,h2,h3,[role=textbox],[role=heading],[class*="text-"],[class*="heading-"],[class^="markup_"]) {
+      font-family: var(--tty-font) !important;
+      letter-spacing: normal;
+    }
+    /* Character-cell dividers and the status strip use Yazi's blue and cyan. */
+    & #app-mount :is([class^="guilds_"],[class^="sidebarList_"],[class^="sidebarRegion_"]) {
+      background-color: #02050aab !important;
+      box-shadow: inset -1px 0 var(--tty-line) !important;
+      border-radius: 0 !important;
+    }
+    & #app-mount :is([class^="membersWrap_"],[class^="nowPlayingColumn_"],[class^="profilePanel_"]) {
+      background-color: #03060bbd !important;
+      box-shadow: inset 1px 0 var(--tty-line) !important;
+      border-radius: 0 !important;
+    }
+    & #app-mount :is([class^="panels_"],[class^="searchBar_"],[class^="channelTextArea_"]) {
+      background-color: #080e18 !important;
+      box-shadow: inset 0 0 0 1px var(--tty-line) !important;
+      border-radius: 3px !important;
+    }
+    & #app-mount :is([class^="membersGroup_"],[class^="privateChannelsHeaderContainer_"],[class^="name_"][role=heading],[class^="title_"] h1,[class^="title_"] h2) {
+      color: var(--tty-cyan) !important;
+      letter-spacing: .04em;
+    }
+    & #app-mount :is([class^="channel_"],[class^="containerDefault_"]) [class^="link_"] {
+      border-radius: 2px !important;
+    }
+    & #app-mount :is([class^="channel_"],[class^="containerDefault_"]) :is([aria-current=page],[class*="selected_"] [class^="link_"]),
+    & #app-mount [role=tab][aria-selected=true] {
+      background-color: var(--tty-gold) !important;
+      color: #090d14 !important;
+      --interactive-active: #090d14 !important;
+      --text-default: #090d14 !important;
+      --channels-default: #090d14 !important;
+      --channel-icon: #151820 !important;
+      border-radius: 2px !important;
+    }
+    & #app-mount :is([aria-current=page],[role=tab][aria-selected=true]) :is([class^="name_"],[class^="linkButtonIcon_"],[class^="text_"],[class^="channelName_"]) {
+      color: #090d14 !important;
+    }
+    & #app-mount :is([class^="channelTextArea_"],[class^="searchBar_"]):focus-within {
+      box-shadow: inset 0 0 0 1px var(--tty-gold) !important;
+    }
+    & #app-mount :is([class^="placeholder_"],[class^="timestamp_"],[class^="searchBar_"] button,input::placeholder) {
+      color: #b9c8e0 !important;
+      opacity: 1 !important;
+    }
+    & #app-mount :is([class^="markup_"],[class^="slateTextArea_"]) {
+      color: #f5f7ff !important;
+      caret-color: var(--tty-gold);
+    }
+    & #app-mount :is([role=menu],[role=listbox],[role=dialog],[role=tooltip],[class^="menu_"],[class^="popout_"],[class^="autocomplete_"],[class^="userPopout_"],[class^="quickswitcher_"],[class^="authBox_"],[class^="standardSidebarView_"]) {
+      --background-base-lowest: #070b12 !important;
+      --background-base-low: #0b111c !important;
+      --background-base-lower: #080e18 !important;
+      background-color: #0a0f19 !important;
+      box-shadow: inset 0 0 0 1px #4e70a8, 0 12px 40px #0009 !important;
+    }
+    & #app-mount [class^="authBox"] {
+      background-color: #080d16 !important;
+      outline: 1px solid var(--tty-line);
+      border-radius: 5px !important;
+    }
+    & #app-mount [class^="authBox"] h1 { color: var(--tty-cyan) !important; }
+    & #app-mount form[class*="authBox"] button[type="submit"] {
+      background: var(--tty-gold) !important;
+      color: #090d14 !important;
+    }
+    & #app-mount [class*="inputWrapper_"] { outline: 1px solid #5474a4; }
+    & #app-mount :is([class*="artwork_"],[class^="background_"] > svg):has(~ form[class*="authBox"]) { visibility: hidden; }
+    &:has(form[class*="authBox"]) #app-mount img[class^="artwork_"] { visibility: hidden; }
+    & #app-mount input::placeholder { color: #b9c8e0 !important; opacity: 1 !important; }
+    & #app-mount ::selection { background: #ffcc66; color: #090d14; }
+  }
+}
+@media screen and (forced-colors:none) {
+  html[data-night-sky="discord"] #app-mount {
+    & :is([class^="peopleColumn_"],[class^="addFriend_"],[class^="addFriendHeader_"]) :is(h2,h3,[role=heading]),
+    & [class^="sectionTitle_"], & [class^="friendsTable_"] h2, & [class^="titleWrapper_"] h1 {
+      color: #80e6e6 !important;
+    }
+    & :is([class^="inputWrapper_"],[class^="addFriendInputWrapper_"]):focus-within {
+      outline: 1px solid #ffcc66 !important;
+      outline-offset: 1px;
+    }
+    & :is(input,textarea,[role=textbox]) { caret-color: #ffcc66 !important; }
+  }
+}

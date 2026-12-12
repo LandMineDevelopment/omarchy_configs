@@ -60,6 +60,13 @@ o.window("^brave-browser$", {
   opacity = "1 override 1 override 1 override",
 })
 
+-- Keep glyphs and media solid. Only the app backgrounds supply alpha.
+-- Codex uses the chatgpt class. Discord launches as an Omarchy web app.
+o.window("^(grok-bot|chatgpt|(chrome|brave)-discord\\.com__.*)$", {
+  no_blur = true,
+  opacity = "1 override 1 override 1 override",
+})
+
 -- Opt another application in to Omarchy's standard transparency.
 -- Find its class with: hyprctl clients
 -- o.transparent_window("my-app")

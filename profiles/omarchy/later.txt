@@ -1,0 +1,15 @@
+# Optional second pass. These are choices, never generated usage data.
+chromium
+dbeaver
+freerdp
+kdenlive
+moonlight-qt
+muse-code
+obs-studio
+once-bin
+rainfrog
+spotify
+steam
+sunshine
+typora
+xournalpp

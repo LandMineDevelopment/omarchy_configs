@@ -9,6 +9,7 @@ usage() {
   cat <<'EOF'
 Usage:
   ./configctl list
+  ./configctl theme [--apply]
   ./configctl status COMPONENT
   ./configctl diff COMPONENT [REVISION]
   ./configctl log COMPONENT
@@ -26,6 +27,10 @@ EOF
 command_name="${1:-}"
 [[ -n "$command_name" ]] || { usage >&2; exit 2; }
 shift
+
+case "$command_name" in
+  theme) exec bash "$repo_root/lib/primary-space.sh" "$@" ;;
+esac
 
 if [[ "$command_name" == list ]]; then
   (($# == 0)) || { usage >&2; exit 2; }

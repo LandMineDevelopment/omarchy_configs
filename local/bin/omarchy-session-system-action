@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import fcntl
 import os
+import select
+import signal
 import subprocess
 import sys
 import time
@@ -27,26 +29,71 @@ def notify(title: str, message: str, *, critical: bool = False) -> None:
     subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
-def main_brave_processes() -> dict[int, list[str]]:
+def main_brave_processes() -> set[int]:
     """Return Brave browser processes, excluding renderers and helpers."""
-    processes: dict[int, list[str]] = {}
+    processes = set()
     for cmdline_path in Path("/proc").glob("[0-9]*/cmdline"):
         try:
+            if cmdline_path.parent.stat().st_uid != os.getuid():
+                continue
+            executable = (cmdline_path.parent / "exe").readlink()
+            if executable.name.removesuffix(" (deleted)") != "brave":
+                continue
             raw = cmdline_path.read_bytes()
             argv = [part.decode(errors="replace") for part in raw.split(b"\0") if part]
             pid = int(cmdline_path.parent.name)
-            executable = (cmdline_path.parent / "exe").resolve()
         except (OSError, ValueError):
             continue
-        if not argv or executable.name != "brave":
+        if not argv:
             continue
         # Omarchy's Brave wrapper uses exec -a, so the browser process may put
         # its full rendered command line in argv[0]. Search every field rather
         # than assuming conventional argv boundaries.
         if "--type=" in " ".join(argv):
             continue
-        processes[pid] = argv
+        processes.add(pid)
     return processes
+
+
+def quit_brave(log) -> bool:
+    """Send Brave its normal app-wide quit signal, then wait for profile writes."""
+    pending: dict[int, int] = {}
+    poller = select.poll()
+    try:
+        for pid in sorted(main_brave_processes()):
+            try:
+                fd = os.pidfd_open(pid)
+            except ProcessLookupError:
+                continue
+            pending[fd] = pid
+            if pid not in main_brave_processes():
+                os.close(fd)
+                pending.pop(fd)
+                continue
+            try:
+                # Chromium handles SIGINT as AttemptExit(), like its Quit menu.
+                signal.pidfd_send_signal(fd, signal.SIGINT)
+            except ProcessLookupError:
+                os.close(fd)
+                pending.pop(fd)
+                continue
+            poller.register(fd, select.POLLIN)
+        deadline = time.monotonic() + BRAVE_EXIT_TIMEOUT_SECONDS
+        while pending and (remaining := deadline - time.monotonic()) > 0:
+            for fd, _ in poller.poll(max(1, int(remaining * 1000))):
+                poller.unregister(fd)
+                os.close(fd)
+                pending.pop(fd)
+        if pending:
+            log.write(f"Brave did not exit before timeout (PIDs: {sorted(pending.values())})\n")
+        return not pending
+    except OSError as error:
+        log.write(f"Unable to request Brave quit: {error}\n")
+        return False
+    finally:
+        for fd in pending:
+            os.close(fd)
+        log.flush()
 
 
 def run_logged(command: list[str], log, *, timeout: int | None = None) -> int:
@@ -71,7 +118,7 @@ def finish(action: str, log) -> int:
         "reboot": ["systemctl", "reboot", "--no-wall"],
         "shutdown": ["systemctl", "poweroff", "--no-wall"],
     }[action]
-    log.write(f"Brave exited cleanly; requesting {action}\n")
+    log.write(f"Brave is closed; requesting {action}\n")
     log.flush()
     return subprocess.run(command, check=False).returncode
 
@@ -90,7 +137,9 @@ def perform(action: str) -> int:
             LOG_FILE.chmod(0o600)
             log.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] requested {action}\n")
 
-            run_logged(["systemctl", "--user", "stop", AUTOSAVE_SERVICE], log)
+            if run_logged(["systemctl", "--user", "stop", AUTOSAVE_SERVICE], log) != 0:
+                notify("Session action cancelled", "Could not pause workspace autosaving", critical=True)
+                return 1
             save_result = run_logged(
                 [str(Path.home() / ".local/bin/omarchy-session"), "autosave"],
                 log,
@@ -103,6 +152,15 @@ def perform(action: str) -> int:
                 notify("Session action cancelled", "Could not save the current workspace", critical=True)
                 return 1
 
+            if not quit_brave(log):
+                restore_autosave_service(log)
+                notify(
+                    "Session action cancelled",
+                    "Brave did not quit. Resolve any browser prompt and try again.",
+                    critical=True,
+                )
+                return 1
+
             if action in {"reboot", "shutdown"}:
                 run_logged(["omarchy-state", "clear", "re*-required"], log)
             subprocess.Popen(
@@ -110,30 +168,17 @@ def perform(action: str) -> int:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-            run_logged(["omarchy-hyprland-window-close-all"], log)
-
-            deadline = time.monotonic() + BRAVE_EXIT_TIMEOUT_SECONDS
-            while True:
-                brave = main_brave_processes()
-                if not brave:
-                    return finish(action, log)
-                if time.monotonic() >= deadline:
-                    pids = ", ".join(str(pid) for pid in sorted(brave))
-                    log.write(f"Brave still running after {BRAVE_EXIT_TIMEOUT_SECONDS}s (PIDs: {pids}); aborting {action}\n")
-                    log.flush()
-                    restore_autosave_service(log)
-                    notify(
-                        "Session action paused",
-                        "Brave did not close cleanly. Reopen it, resolve any close prompt, and try again.",
-                        critical=True,
-                    )
-                    return 1
-                time.sleep(0.25)
+            run_logged(["omarchy-hyprland-window-close-all", "--wait"], log, timeout=2)
+            result = finish(action, log)
+            if result != 0:
+                restore_autosave_service(log)
+                notify("Session action failed", f"Could not {action}. See {LOG_FILE}", critical=True)
+            return result
 
 
 def dry_run(action: str) -> int:
     brave = main_brave_processes()
-    print(f"Would save the current session, close all windows, and request {action}.")
+    print(f"Would save the current session, quit Brave, close remaining windows, and request {action}.")
     if brave:
         print(f"Would wait up to {BRAVE_EXIT_TIMEOUT_SECONDS}s for Brave PIDs: {', '.join(map(str, sorted(brave)))}")
     else:
@@ -143,12 +188,22 @@ def dry_run(action: str) -> int:
 
 def main() -> int:
     arguments = sys.argv[1:]
-    dry = "--dry-run" in arguments
-    arguments = [argument for argument in arguments if argument != "--dry-run"]
+    mode = arguments.pop(0) if arguments and arguments[0] in {"--dry-run", "--execute"} else ""
     if len(arguments) != 1 or arguments[0] not in VALID_ACTIONS:
         print(f"Usage: {Path(sys.argv[0]).name} [--dry-run] <logout|reboot|shutdown>", file=sys.stderr)
         return 2
-    return dry_run(arguments[0]) if dry else perform(arguments[0])
+    action = arguments[0]
+    if mode == "--dry-run":
+        return dry_run(action)
+    if mode == "--execute":
+        return perform(action)
+    # Survive closing the terminal that launched the action.
+    env = [f"--setenv={name}" for name in ("HYPRLAND_INSTANCE_SIGNATURE", "XDG_STATE_HOME")
+           if name in os.environ]
+    return subprocess.run([
+        "systemd-run", "--user", "--collect", "--quiet", "--property=Type=exec",
+        "--property=RuntimeMaxSec=90s", *env, str(Path(__file__).resolve()), "--execute", action,
+    ], check=False).returncode
 
 
 if __name__ == "__main__":

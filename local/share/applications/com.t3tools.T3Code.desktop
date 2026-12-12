@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=T3 Code (Nightly)
-Exec=/usr/lib/t3code-nightly/t3code %U
-Icon=t3code-nightly
+Exec=gtk-launch t3code %U
+Icon=t3code
 Terminal=false
 NoDisplay=true
 StartupNotify=false

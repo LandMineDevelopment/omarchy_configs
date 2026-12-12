@@ -12,12 +12,13 @@ class Window {
 }
 
 test('main window has native background transparency without changing content opacity', () => {
-  const options = { minWidth: 840, minHeight: 620, autoHideMenuBar: true,
+  const options = { [Symbol.for("t3code.localTransparency")]: true, minWidth: 400, minHeight: 360,
     backgroundColor: '#111111', webPreferences: { preload: 'preload.cjs', sandbox: true } };
   const win = createWindow({ BrowserWindow: Window }, options);
   assert.equal(win.options.transparent, true);
   assert.equal(win.options.backgroundColor, '#00000000');
   assert.equal(win.options.opacity, undefined);
+  assert.equal(Object.getOwnPropertySymbols(win.options).length, 0);
   assert.equal(win.options.webPreferences.sandbox, true);
   win.setBackgroundColor('#ffffff');
   assert.equal(win.background, '#00000000');

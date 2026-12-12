@@ -3,10 +3,48 @@
     "layout": {
       "center": [
         {
-          "id": "omarchy.clock",
           "format": "yyyy-MM-dd HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
           "verticalFormat": "HH\n—\nmm"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "cities": [
+            {
+              "name": "Eastern",
+              "zone": "US/Eastern"
+            },
+            {
+              "name": "London",
+              "zone": "Europe/London"
+            },
+            {
+              "name": "Dubai",
+              "zone": "Asia/Dubai"
+            },
+            {
+              "name": "Tokyo",
+              "zone": "Asia/Tokyo"
+            },
+            {
+              "name": "Los Angeles",
+              "zone": "America/Los_Angeles"
+            }
+          ],
+          "id": "omarchy.elsewhen"
+        },
+        {
+          "id": "omarchy.weather"
+        },
+        {
+          "id": "omarchy.system-update"
         }
       ],
       "left": [
@@ -40,6 +78,9 @@
           "id": "omarchy.bluetooth"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.audio"
         },
         {
@@ -47,44 +88,6 @@
         },
         {
           "id": "omarchy.power"
-        }
-      ],
-      "centerBegin": [
-        {
-          "id": "omarchy.indicators"
-        }
-      ],
-      "centerEnd": [
-        {
-          "id": "omarchy.elsewhen",
-          "cities": [
-            {
-              "name": "Eastern",
-              "zone": "US/Eastern"
-            },
-            {
-              "name": "London",
-              "zone": "Europe/London"
-            },
-            {
-              "name": "Dubai",
-              "zone": "Asia/Dubai"
-            },
-            {
-              "name": "Tokyo",
-              "zone": "Asia/Tokyo"
-            },
-            {
-              "name": "Los Angeles",
-              "zone": "America/Los_Angeles"
-            }
-          ]
-        },
-        {
-          "id": "omarchy.weather"
-        },
-        {
-          "id": "omarchy.system-update"
         }
       ],
       "tray": [
@@ -96,6 +99,15 @@
     "position": "top",
     "transparent": false
   },
+  "cloneSourceRestores": [
+    "kasey.idle"
+  ],
+  "disabledPlugins": [
+    "omarchy.idle"
+  ],
+  "dock": {
+    "visibility": "hidden"
+  },
   "idle": {
     "lock": 900,
     "screensaver": 600
@@ -105,11 +117,5 @@
       "id": "kasey.idle"
     }
   ],
-  "version": 1,
-  "disabledPlugins": [
-    "omarchy.idle"
-  ],
-  "cloneSourceRestores": [
-    "kasey.idle"
-  ]
+  "version": 1
 }

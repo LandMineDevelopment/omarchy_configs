@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import select
 import shutil
 import struct
 import subprocess
@@ -15,8 +16,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-SOURCE = Path.home() / '.local/opt/t3code-nightly/T3-Code.AppImage'
-LAUNCHER = Path.home() / '.local/bin/t3code-transparent'
+SOURCE = Path.home() / '.local/share/t3code/T3-Code.AppImage'
+LAUNCHER = Path.home() / '.local/bin/t3code-nightly'
 CACHE = Path.home() / '.cache/t3code-transparency'
 MAIN = 'apps/desktop/dist-electron/main.cjs'
 HOOK = 'apps/desktop/dist-electron/local-transparency.cjs'
@@ -58,23 +59,28 @@ def integrity(data: bytes) -> dict:
 
 
 def patch_main(source: str) -> str:
+    # The native constructor is shared by main, auxiliary, and setup windows.
+    # Mark the options at the main-window call site so sizing changes are irrelevant.
+    main_window = re.compile(
+        r'(electronWindow\.create\(\{\s*)(\.\.\.initialBounds,\s*'
+        r'minWidth: MIN_MAIN_WINDOW_SIZE\.width,\s*'
+        r'minHeight: MIN_MAIN_WINDOW_SIZE\.height,)'
+    )
+    source, main_matches = main_window.subn(
+        r'\1[Symbol.for("t3code.localTransparency")]: true,\n\2', source
+    )
+    if main_matches != 1:
+        raise ValueError('T3 main-window call site changed; patch needs review')
     target = 'new electron.BrowserWindow(options)'
     if source.count(target) != 1:
         raise ValueError('T3 window constructor changed; patch needs review')
-    if 'minWidth: 840' not in source or 'minHeight: 620' not in source:
-        raise ValueError('T3 main-window signature changed; patch needs review')
     source = source.replace(target,
         'require("./local-transparency.cjs").createWindow(electron, options)')
-    for target, replacement in (
-        ('execTarget: process.env.APPIMAGE?.trim() || process.execPath,',
-         'execTarget: process.env.T3CODE_TRANSPARENCY_LAUNCHER?.trim() || process.env.APPIMAGE?.trim() || process.execPath,'),
-        ('const execTarget = getOrElse(environment.appImagePath, () => process.execPath);',
-         'const execTarget = process.env.T3CODE_TRANSPARENCY_LAUNCHER?.trim() || getOrElse(environment.appImagePath, () => process.execPath);'),
-    ):
-        if source.count(target) != 1:
-            raise ValueError('T3 URL-handler registration changed; patch needs review')
-        source = source.replace(target, replacement)
-    return source
+    restart = 'if (options.isForceRunAfter) this.spawnLog(destination, [], env);'
+    if source.count(restart) != 1:
+        raise ValueError('T3 AppImage restart call changed; patch needs review')
+    return source.replace(restart, '''if (options.isForceRunAfter)
+        require("./local-transparency.cjs").restartAfterUpdate(destination, env);''')
 
 
 def patch_archive(path: Path):
@@ -172,6 +178,14 @@ def clean_environment() -> dict[str, str]:
 
 def main() -> int:
     args = sys.argv[1:]
+    if len(args) == 2 and args[0] == '--after-update':
+        try:
+            with os.fdopen(os.pidfd_open(int(args[1])), 'rb') as previous:
+                if not select.select([previous], [], [], 30)[0]:
+                    raise SystemExit('Timed out waiting for the previous T3 Code process to exit')
+        except ProcessLookupError:
+            pass
+        args = []
     if args == ['--prepare']:
         print(prepare())
         return 0
@@ -184,7 +198,7 @@ def main() -> int:
         print(f'[local-transparency] {error}; opening official T3 Code.', file=sys.stderr)
         os.execve(str(SOURCE), [str(SOURCE), *args], env)
     env.update(APPIMAGE=str(SOURCE), APPDIR=str(appdir),
-               T3CODE_TRANSPARENCY_LAUNCHER=str(LAUNCHER))
+               T3CODE_DESKTOP_LAUNCHER_PATH=str(LAUNCHER))
     os.execve(str(appdir / 'AppRun'), [str(appdir / 'AppRun'), *args], env)
     return 0
 

@@ -1,41 +1,34 @@
-# Explicitly installed personal additions to Omarchy (audited 2026-11-16).
-# Core Omarchy packages, dependencies, hardware drivers, and kernels are excluded.
-# Provider names below match the current Omarchy repositories.
+# First pass on a new Omarchy desktop, in addition to shared packages.
 1password
 1password-cli
 7zip
 brave-bin
 clang
-dbeaver
-dotnet-runtime-9.0
-freerdp
+gcc
 github-cli
 graphviz
+grok-bot
+grok-cli
 hunspell-en_us
-kdenlive
 lazydocker
 llvm
 mise-bin
+mpv
+noto-fonts-cjk
 noto-fonts-extra
-obs-studio
-once-bin
 openai-codex-desktop
 openbsd-netcat
 postgresql
+python-gobject
 python-psycopg
-rainfrog
 rustup
 signal-desktop
-spotify
-steam
-sunshine
 synology-drive
-t3code-nightly-bin
 tailscale
 ttf-cascadia-mono-nerd
+ttf-ia-writer
 ttf-jetbrains-mono-nerd-basic
-typora
 vim
+wayland-protocols
 xmlstarlet
-xournalpp
 yq

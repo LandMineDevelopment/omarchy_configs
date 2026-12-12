@@ -1,0 +1,43 @@
+/* The wallpaper lives only on the main window, under the frame and its page.
+   Menus, the floating sidebar, media and the editor keep their own surfaces. */
+@media screen and (forced-colors: none) {
+  :root[data-codex-window-type="electron"][data-theme="dark"]:has([data-app-shell-frame], [data-app-shell-page-surface]) {
+    --app-color-text-foreground: #fff !important;
+    --app-color-text-foreground-secondary: #dce1eb !important;
+    --app-color-text-foreground-tertiary: #b9c0cf !important;
+    --app-color-text-secondary: #dce1eb !important;
+    --app-color-text-button-secondary: #e9edf4 !important;
+    --app-color-text-button-tertiary: #ced4e0 !important;
+    --color-text-mode-toggle-inactive: #dce1eb !important;
+    --color-token-text-secondary: #dce1eb !important;
+    --color-token-text-tertiary: #b9c0cf !important;
+    --color-text-tooltip-secondary: var(--color-text-tooltip) !important;
+    --color-text-tooltip-tertiary: var(--color-text-tooltip) !important;
+
+    & :is(body, [data-app-shell-frame]) {
+      background: linear-gradient(#000b, #000b), url("PRIMARY_SPACE_JPEG") center / cover no-repeat fixed #000 !important;
+    }
+    & :is([data-app-shell-page-surface]:not([data-app-shell-frame]), [data-app-shell-surface-backing],
+           .app-shell-left-panel, [data-sidebar-navigation-root]) {
+      background: transparent !important;
+    }
+    /* Codex paints the center column twice in the desktop workspace. */
+    & [data-app-shell-main-surface="default"],
+    & [data-app-shell-main-surface] > :has(> [data-app-shell-main-pane])::before,
+    & [data-app-shell-main-pane],
+    & [data-app-shell-main-pane] [data-app-shell-focus-area="main"],
+    & :is([data-app-shell-active-page="true"], [data-app-shell-focus-area="main"]) > .bg-surface.h-full {
+      background-color: transparent !important;
+    }
+    & [data-thread-find-target="conversation"] {
+      --color-codex-description: #b9c0cf !important;
+    }
+    & .sidebar-foreground {
+      --color-text: #f0f2f7 !important;
+    }
+    & :where(input, textarea)::placeholder {
+      color: #b9c0cf;
+      opacity: 1;
+    }
+  }
+}

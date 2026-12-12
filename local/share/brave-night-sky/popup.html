@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Sky</title>
+<link rel="stylesheet" href="popup.css">
+<script src="popup.js" defer></script>
+</head>
+<body>
+<header><img src="icon48.png" width="34" height="34" alt=""><h1>Night Sky</h1><button id="reset" type="button" title="Reset the appearance on all sites">Reset look</button></header>
+<main>
+<label class="row site"><span><b id="domain">Current page</b><small id="status" role="status">Checking this tab…</small></span><input id="site" type="checkbox" role="switch" aria-label="Theme this site" disabled></label>
+<fieldset><legend>Backdrop</legend>
+<div id="options">
+<label><input type="radio" name="image" value="1"><img src="backgrounds/primary-space1.jpg" alt="">Orbit</label>
+<label><input type="radio" name="image" value="2"><img src="backgrounds/primary-space2.png" alt="">Moon</label>
+<label><input type="radio" name="image" value="3"><img src="backgrounds/primary-space3.png" alt="">Eclipse</label>
+</div>
+</fieldset>
+<label class="row" for="shade">Background dimming<output for="shade" id="value"></output></label>
+<input id="shade" type="range" min="46" max="86" step="1">
+<label class="row convert">Darken light sites<input type="checkbox" id="convert" role="switch"></label>
+</main>
+</body>
+</html>

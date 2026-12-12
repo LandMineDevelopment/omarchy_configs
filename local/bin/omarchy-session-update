@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+
+# The running graphical shell may predate the UWSM PATH override.
+source "$HOME/.config/uwsm/env.d/90-session-power"
+if [[ ${1:-} == --dry-run && $# == 1 ]]; then
+  printf 'Update prompt resolves omarchy-system to %s\n' "$(command -v omarchy-system)"
+  exec "$HOME/.local/bin/omarchy-session-system-action" --dry-run reboot
+fi
+exec /usr/bin/omarchy-update "$@"
