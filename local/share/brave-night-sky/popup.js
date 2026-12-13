@@ -1,5 +1,5 @@
 'use strict';
-const defaults = {backdrop:1, shade:58, convert:true};
+const defaults = {backdrop:1, shade:45, convert:true};
 const get = id => document.getElementById(id);
 function show(settings) {
   document.querySelector('input[value="'+settings.backdrop+'"]').checked = true;

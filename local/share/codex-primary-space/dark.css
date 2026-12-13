@@ -1,4 +1,4 @@
-/* The wallpaper lives only on the main window, under the frame and its page.
+/* Hyprland blurs the real desktop. Tint the root once, leaving the UI solid.
    Menus, the floating sidebar, media and the editor keep their own surfaces. */
 @media screen and (forced-colors: none) {
   :root[data-codex-window-type="electron"][data-theme="dark"]:has([data-app-shell-frame], [data-app-shell-page-surface]) {
@@ -14,14 +14,8 @@
     --color-text-tooltip-secondary: var(--color-text-tooltip) !important;
     --color-text-tooltip-tertiary: var(--color-text-tooltip) !important;
 
-    & body {
-      background: linear-gradient(rgb(0 0 0 / 58%), rgb(0 0 0 / 58%)), url("PRIMARY_SPACE_JPEG") center bottom / auto 103.2vh no-repeat fixed #000 !important;
-    }
-    & [data-app-shell-frame] {
-      background: transparent !important;
-      backdrop-filter: var(--primary-space-filter, blur(4.2px) saturate(1.24) brightness(.607)) !important;
-    }
-    & :is([data-app-shell-page-surface]:not([data-app-shell-frame]), [data-app-shell-surface-backing],
+    background: rgb(0 0 0 / 45%) !important;
+    & :is(body, [data-app-shell-frame], [data-app-shell-page-surface], [data-app-shell-surface-backing],
            .app-shell-left-panel, [data-sidebar-navigation-root]) {
       background: transparent !important;
     }

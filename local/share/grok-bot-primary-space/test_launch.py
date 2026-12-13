@@ -55,7 +55,7 @@ class LauncherTest(unittest.TestCase):
 
     def test_dark_surfaces_do_not_dim_ink(self):
         css = launch.THEME.read_text()
-        self.assertIn("background-color: rgb(0 0 0 / 57.5%)", css)
+        self.assertIn("background-color: rgb(0 0 0 / 45%)", css)
         self.assertNotRegex(css, r'\bopacity:\s*(?!1\b)\S')
         ink = re.findall(r'--sand-(?:text|icon)-\w+:\s*(\S+) ', css)
         self.assertIn("--cursor-placeholder-opacity: 1 !important", css)

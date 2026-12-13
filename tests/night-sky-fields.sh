@@ -25,7 +25,7 @@ cat >"$tmp/fields.html" <<'HTML'
 </div></yt-searchbox>
 <yt-searchbox id="alternate"><input id="alt-q" type="text" data-sky-field="light"></yt-searchbox>
 <yt-searchbox id="empty"><input type="file"></yt-searchbox>
-<div id="app-mount"><div class="searchBar_test" id="discord"><input></div></div>
+<div id="app-mount"><aside class="sidebarList_test" id="sidebar"></aside><div class="searchBar_test" id="discord"><input></div></div>
 <script>
   const element = id => document.getElementById(id);
   const style = id => getComputedStyle(element(id));
@@ -33,10 +33,10 @@ cat >"$tmp/fields.html" <<'HTML'
   try {
     const root = document.documentElement;
     const filter = () => getComputedStyle(root, '::before').backdropFilter;
-    check(filter() === 'blur(4.2px) saturate(1.24) brightness(0.607)', 'wallpaper filter');
-    root.style.setProperty('--ns-zoom', '2');
+    check(filter() === 'blur(4.2px) saturate(1.31) brightness(0.6)', 'wallpaper filter');
+    root.style.setProperty('--ns-radius', '2.1px');
     check(filter().startsWith('blur(2.1px)'), 'zoom compensation');
-    root.style.removeProperty('--ns-zoom');
+    root.style.removeProperty('--ns-radius');
     delete root.dataset.skyCanvas;
     check(filter() === 'none', 'no canvas');
     root.dataset.skyCanvas = '';
@@ -55,6 +55,7 @@ cat >"$tmp/fields.html" <<'HTML'
     check(style('nested').outlineStyle === 'none' && style('label').outlineWidth === '2px', 'label focus');
     document.documentElement.dataset.nightSky = 'discord';
     check(filter().startsWith('blur(4.2px)'), 'Discord backdrop');
+    check(style('sidebar').backgroundColor === 'rgba(0, 0, 0, 0)', 'no second Discord tint');
     check(style('discord').opacity === '1', 'opaque controls');
     check(style('discord').boxShadow.includes(gold), 'Discord search');
     delete document.documentElement.dataset.nightSky;

@@ -4,13 +4,13 @@
   const root = document.documentElement;
   const forced = matchMedia('(forced-colors: active)');
   const youtube = /(^|\.)youtube\.com$/.test(location.hostname);
-  const defaults = { disabled: [], backdrop: 1, shade: 58, convert: true };
+  const defaults = { disabled: [], backdrop: 1, shade: 45, convert: true };
   const files = ['', 'primary-space1.jpg', 'primary-space2.png', 'primary-space3.png'];
   // Resolve assets once while the extension context is valid. An old tab may
   // still receive focus/resize events during a browser or extension update.
   const images = files.map(name => name && chrome.runtime.getURL('backgrounds/' + name));
   const sizes = [0, 3440/1440, 3840/2160, 4660/2160];
-  let zoom = 1;
+  let zoom = 1, tile, layoutTimer, layoutGeneration = 0;
   let settings, active = false, converted = false, timer, lastPosition;
   const contrast = createSkyContrast(queue);
   const marked = new Set();
@@ -29,24 +29,22 @@
   }
   function position() {
     const id = files[settings.backdrop] ? Number(settings.backdrop) : 1;
-    // With no reliable window origin, fit to the pane height plus space
-    // for the desktop bar and browser chrome. A left and a right tile of
-    // equal height must keep the same image scale and blur.
-    const placed = (screenX !== 0 || screenY !== 0) && outerHeight - innerHeight >= 24;
-    const size = placed ? Math.max(screen.width / zoom, innerWidth) : innerWidth;
-    const height = placed ? Math.max(screen.height / zoom, innerHeight) : innerHeight * 1.13;
-    const ratio = sizes[id];
-    const w = Math.max(size, height * ratio);
-    const h = w / ratio;
-    const x = (size-w)/2 - (placed ? screenX + Math.max(0,(outerWidth-innerWidth)/2) : 0);
-    const y = (height-h)/2 - (placed ? screenY + outerHeight-innerHeight : height-innerHeight);
-    const pos = [w,h,x,y,id,settings.shade,zoom].join();
+    // The page ends at the bottom of the native window. Working backwards
+    // from that edge accounts for toolbars, bookmarks and Discord's app frame.
+    const scale = tile ? tile.scale / devicePixelRatio : 1 / (1.1875 * zoom);
+    const width = tile ? tile.screenWidth * scale : innerWidth;
+    const height = tile ? tile.screenHeight * scale : innerHeight * 1.13;
+    const w = Math.max(width, height * sizes[id]);
+    const h = w / sizes[id];
+    const x = (width - w) / 2 - (tile ? tile.x * scale : 0);
+    const y = (height - h) / 2 + innerHeight - (tile ? (tile.y + tile.height) * scale : height);
+    const pos = [w,h,x,y,id,settings.shade,scale].join();
     if (pos === lastPosition && root.style.getPropertyValue('--ns-size')) return;
     lastPosition = pos;
-    const shade = Math.max(.46,Math.min(.86,settings.shade/100));
+    const shade = Math.max(.30,Math.min(.86,settings.shade/100));
     const image = images[id];
     root.style.setProperty('--ns-space', 'linear-gradient(rgb(0 0 0 / '+shade+'),rgb(0 0 0 / '+shade+')), url("'+image+'")');
-    root.style.setProperty('--ns-zoom', String(zoom));
+    root.style.setProperty('--ns-radius', (5 * scale) + 'px');
     root.style.setProperty('--ns-size', w+'px '+h+'px');
     root.style.setProperty('--ns-pos', x+'px '+y+'px');
   }
@@ -105,6 +103,8 @@
     observer.disconnect();
     contrast.stop();
     clearTimeout(timer);
+    clearTimeout(layoutTimer);
+    layoutGeneration++;
     timer = 0;
     active = false;
     lastPosition = '';
@@ -114,7 +114,7 @@
     delete root.dataset.skyCanvas;
     delete root.dataset.skyYoutube;
     delete root.dataset.skySite;
-    for (const name of ['--ns-space','--ns-zoom','--ns-size','--ns-pos']) root.style.removeProperty(name);
+    for (const name of ['--ns-space','--ns-radius','--ns-size','--ns-pos']) root.style.removeProperty(name);
     if (converted) { DarkReader.disable(); converted = false; }
   }
   function start() {
@@ -167,7 +167,23 @@
     }
     if (active) stop();
     settings = next;
-    try { start(); } catch (error) { stop(); console.warn('Night Sky skipped this page.',error); }
+    try { start(); syncLayout(); } catch (error) { stop(); console.warn('Night Sky skipped this page.',error); }
+  }
+  // A compositor move may not produce a resize in Wayland. Only visible
+  // canvases request their own rectangle. Stale tabs stop after an update.
+  async function syncLayout() {
+    clearTimeout(layoutTimer);
+    const generation = ++layoutGeneration;
+    if (!active || document.hidden || !chrome.runtime?.id) return;
+    try {
+      const result = await chrome.runtime.sendMessage({
+        type:'night-sky-layout', discord: root.dataset.nightSky === 'discord'
+      });
+      if (layoutGeneration !== generation || !active || document.hidden) return;
+      tile = result || null;
+      position();
+      layoutTimer = setTimeout(syncLayout, 1200);
+    } catch { /* Extension was unloaded. The next navigation reinjects it. */ }
   }
   function setZoom(value) {
     if (!Number.isFinite(value) || value <= 0 || value === zoom) return;
@@ -185,7 +201,7 @@
   });
   forced.addEventListener('change',()=>{if (settings) apply(settings)});
   for (const event of ['load','resize','focus','pageshow','visibilitychange','fullscreenchange']) {
-    window.addEventListener(event,()=>{ if (active) {position(); queue();} },true);
+    window.addEventListener(event,()=>{ if (active) {position(); queue(); syncLayout();} },true);
   }
   window.addEventListener('scroll',queue,{passive:true,capture:true});
 })();

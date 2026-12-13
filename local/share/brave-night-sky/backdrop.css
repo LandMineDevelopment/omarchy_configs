@@ -1,11 +1,8 @@
-/* Match 57.5% black over the native wallpaper at 60% brightness.
-   The default 58% shade passes 42% of the image. Multiplying by 0.607
-   leaves the same 25.5% of the original light as the native canvas.
-   Browser zoom scales CSS pixels. Tiling must never scale the blur radius. */
+/* Match the native canvas at 45% black over 60% wallpaper brightness.
+   Scale the blur in logical desktop pixels, independent of tile width. */
 @media screen and (forced-colors: none) {
-  html[data-night-sky],
-  html[data-codex-window-type="electron"][data-theme="dark"] {
-    --primary-space-filter: blur(calc(4.2px / var(--ns-zoom, 1))) saturate(1.24) brightness(.607);
+  html[data-night-sky] {
+    --primary-space-filter: blur(var(--ns-radius, 4.2px)) saturate(1.31) brightness(.6);
   }
 
   /* Night Sky marks only pages that allow its canvas, including Discord. */

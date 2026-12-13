@@ -105,19 +105,22 @@ unconditional launcher deletion can erase another custom browser launcher.
 
 Primary Space sets the Hyprland blur after Omarchy loads the bar and dock.
 The common rule in `hypr/looknfeel.lua` keeps whole-window opacity at 100%
-in every focus state. Ghostty, T3 and Grok Bot use a 57.5% black background
-over that blur. Ghostty requests it through its normal theme configuration.
+in every focus state. Ghostty, T3, Codex Desktop and Grok Bot use 45% black
+over the real desktop wallpaper. Ghostty requests blur in the theme file.
 
-Brave, Discord web apps and Codex show a fixed wallpaper. They use the
-filter in Primary Space's `backdrop.css` to match the native blur and tint.
-The radius stays fixed when tiling. When Wayland withholds a reliable window
-position, each window centers its own crop. The planet may repeat at a split.
-The default Night Sky shade is 58%. A custom shade changes its brightness.
+Brave and Discord use Night Sky's first wallpaper with the same 45% default
+dimming. The extension scales its blur with browser zoom. On Wayland, both
+tiles can report the same origin. The personal theme writes a local
+`tiles.json` in the unpacked extension directory when visible rectangles
+change. Only geometry and focus and app-type flags are recorded. The worker
+reads the file locally. It is outside the web-accessible resources. Do not
+track or restore it. Without a matching rectangle, the image centers in
+the pane. Custom wallpaper or dimming selections can differ from the desktop.
 
 When updating the reviewed theme pin, copy `backdrop.css` unchanged into
 `local/share/brave-night-sky/`. The extension must bundle its own assets.
 `./configctl theme` checks this copy against an installed pinned checkout.
-Codex reads the personal theme file at launch and has a standalone fallback.
+Reload Hyprland after installing Night Sky if the theme was already active.
 
 ## Night Sky, Discord, Codex and Grok Bot
 
@@ -132,11 +135,12 @@ On enabled pages, editable fields get a thin gold outline and brighter
 keyboard focus. Search controls with a shared frame use one outline.
 Brave's native address bar is outside the page. After updating these styles,
 reload Night Sky in Brave's extensions manager and refresh pages when ready.
-Run `bash tests/night-sky-fields.sh` to check the styles in a temporary profile.
+Run `bash tests/night-sky-fields.sh` for the styles in a temporary profile
+and `node --test tests/night-sky-layout.cjs` for tile placement and zoom.
 
 The Omarchy `codex-theme` and `grok-theme` components install launchers and
-source. The matching packages must be installed. Codex uses a bundled fixed
-backdrop. Grok Bot uses transparent main windows. Hyprland keeps the foreground
+source. The matching packages must be installed. Both use transparent
+main windows. Hyprland keeps the foreground
 opaque for readability. Launch from the menu after quitting the previous
 instance. Both launchers work on disposable private copies, preserve the
 installed package, and fall back to stock on unsupported versions.

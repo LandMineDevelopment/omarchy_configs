@@ -63,13 +63,13 @@
       letter-spacing: normal;
     }
     /* Character-cell dividers and the status strip use Yazi's blue and cyan. */
-    & #app-mount :is([class^="guilds_"],[class^="sidebarList_"],[class^="sidebarRegion_"]) {
-      background-color: #02050aab !important;
+    & #app-mount :is([class^="guilds_"],[class^="sidebarList_"],[class^="sidebarRegion_"],[class^="sidebar_"]) {
+      background-color: transparent !important;
       box-shadow: inset -1px 0 var(--tty-line) !important;
       border-radius: 0 !important;
     }
     & #app-mount :is([class^="membersWrap_"],[class^="nowPlayingColumn_"],[class^="profilePanel_"]) {
-      background-color: #03060bbd !important;
+      background-color: transparent !important;
       box-shadow: inset 1px 0 var(--tty-line) !important;
       border-radius: 0 !important;
     }

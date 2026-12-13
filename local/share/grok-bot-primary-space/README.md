@@ -7,7 +7,7 @@ dark stylesheet and enables Electron background transparency for the main
 window and chat popouts. The packaged files stay unchanged.
 
 Keep the Grok Bot window at full opacity in ~/.config/hypr/looknfeel.lua.
-The dark stylesheet matches Ghostty and T3 with 57.5% black over the
+The dark stylesheet matches Ghostty and T3 with 45% black over the
 wallpaper blurred by Primary Space in Hyprland. Text and
 icon colors are solid, and menus and dialogs have their own darker surfaces.
 Use the background percentage in dark.css to adjust the amount of wallpaper

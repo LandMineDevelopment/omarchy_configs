@@ -16,6 +16,7 @@
 !tests/
 !tests/component-scoping.sh
 !tests/night-sky-fields.sh
+!tests/night-sky-layout.cjs
 
 !alacritty/
 !alacritty/alacritty.toml
@@ -273,10 +274,8 @@ omarchy/themes/
 !local/share/codex-primary-space/README.md
 !local/share/codex-primary-space/dark.css
 !local/share/codex-primary-space/launch.py
-!local/share/codex-primary-space/primary-space1.jpg
 !local/share/codex-primary-space/test_launch.py
 !local/share/codex-primary-space/test_style.cjs
-!local/share/codex-primary-space/wallpaper-LICENSE
 !local/share/brave-night-sky/
 !local/share/brave-night-sky/backgrounds/
 !local/share/brave-night-sky/lib/
