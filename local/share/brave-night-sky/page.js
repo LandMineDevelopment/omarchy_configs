@@ -13,6 +13,7 @@
   let zoom = 1, tile, layoutTimer, layoutGeneration = 0;
   let settings, active = false, converted = false, timer, lastPosition;
   const contrast = createSkyContrast(queue);
+  let stopDiscord;
   const marked = new Set();
   const skip = 'picture,video,audio,img,canvas,iframe,embed,object,svg,figure,button,[role=button],[role=img],input,textarea,select,form,[contenteditable=true],dialog,[role=dialog],[role=menu],[role=search],[role=listbox],[role=tooltip],[role=option],[aria-modal=true],[popover],:fullscreen,#movie_player,.html5-video-player,.video-js';
   function tint(color) {
@@ -99,6 +100,8 @@
     queue();
   });
   function stop() {
+    stopDiscord?.();
+    stopDiscord = undefined;
     rootStyle.disconnect();
     observer.disconnect();
     contrast.stop();
@@ -124,6 +127,7 @@
       rootStyle.observe(root, {attributes:true,attributeFilter:['style']});
       root.dataset.nightSky = 'discord';
       root.dataset.skyCanvas = '';
+      stopDiscord = watchDiscordMessages();
       position();
       return;
     }

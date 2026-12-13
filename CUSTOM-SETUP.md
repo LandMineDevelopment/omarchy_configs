@@ -117,12 +117,32 @@ reads the file locally. It is outside the web-accessible resources. Do not
 track or restore it. Without a matching rectangle, the image centers in
 the pane. Custom wallpaper or dimming selections can differ from the desktop.
 
-When updating the reviewed theme pin, copy `backdrop.css` unchanged into
-`local/share/brave-night-sky/`. The extension must bundle its own assets.
-`./configctl theme` checks this copy against an installed pinned checkout.
+When updating the reviewed theme pin, copy both `backdrop.css` and `chat.css`
+unchanged into `local/share/brave-night-sky/`. The extension must bundle its
+own assets. `./configctl theme` checks both files against the pinned checkout.
 Reload Hyprland after installing Night Sky if the theme was already active.
 
 ## Night Sky, Discord, Codex and Grok Bot
+
+For all three chats on a new Omarchy desktop, finish the core restore and
+the Hyprland step in [README.md](README.md#finish-an-omarchy-move). Include
+the optional Night Sky component before applying the theme.
+
+```sh
+./bootstrap.sh --profile omarchy --component desktop --component codex-theme --component grok-theme --component night-sky
+./configctl theme --apply
+```
+
+Use dark mode in the desktop apps. The launchers include the active Primary
+Space `chat.css` on startup. It matches T3's pale gold sent text and white
+replies without adding another tint. Code, menus and the composer retain
+their own surfaces. The two launchers still work without the theme.
+
+In Discord, Night Sky compares the rendered account avatar with message
+avatars locally and applies the same tint to grouped messages in Cozy view.
+It stores no identifiers and reads no message text. When the author can't
+be identified, including shared default avatars or a missing group header,
+the text stays white. Compact view can omit avatars.
 
 The optional `night-sky` component captures the separate browser wallpaper
 extension with Discord styles and a licensed Dark Reader build. Review
@@ -137,6 +157,8 @@ Brave's native address bar is outside the page. After updating these styles,
 reload Night Sky in Brave's extensions manager and refresh pages when ready.
 Run `bash tests/night-sky-fields.sh` for the styles in a temporary profile
 and `node --test tests/night-sky-layout.cjs` for tile placement and zoom.
+Run `NODE_PATH=/usr/lib/node_modules/@playwright/cli/node_modules node --test tests/chat-messages.cjs`
+to check all three chat styles with local sample messages in Chromium.
 
 The Omarchy `codex-theme` and `grok-theme` components install launchers and
 source. The matching packages must be installed. Both use transparent

@@ -10,6 +10,11 @@ The wallpaper stays aligned when windows move or tile. Keep the Hyprland
 opacity for `chatgpt` at 1 in every focus state so text and controls stay
 solid. Light mode and forced colors use Codex's own surfaces.
 
+With Primary Space active, the launcher also loads Omarchy's current
+`theme/chat.css`. Your words appear in pale gold and replies appear in white
+directly over the wallpaper. Relaunch after a theme change. The cache key
+includes both stylesheets.
+
 ## Maintenance
 
 Keep updating `openai-codex-desktop` normally. Nothing in the installation

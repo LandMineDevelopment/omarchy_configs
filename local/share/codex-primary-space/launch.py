@@ -18,6 +18,7 @@ STOCK = Path('/usr/bin/codex-desktop')
 RESOURCE = Path('resources/webview.asar')
 WINDOWS = Path('resources/app.asar')
 THEME = HERE / 'dark.css'
+CURRENT = Path.home() / '.local/state/omarchy/current'
 CACHE = HERE / '.cache'
 
 
@@ -130,8 +131,17 @@ def discard_old_copies(current):
         shutil.rmtree(path)
 
 
+def stylesheet():
+    base = THEME.read_bytes()
+    name = CURRENT / 'theme.name'
+    chat = CURRENT / 'theme/chat.css'
+    if chat.is_file() and name.is_file() and name.read_text().strip() == 'primary-space':
+        return base + b'\n' + chat.read_bytes()
+    return base
+
+
 def build():
-    css = THEME.read_bytes()
+    css = stylesheet()
     launcher = STOCK.read_bytes()
     marker = b'exec /usr/lib/chatgpt/ChatGPT '
     if launcher.count(marker) != 1:

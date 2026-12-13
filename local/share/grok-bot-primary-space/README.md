@@ -13,6 +13,10 @@ icon colors are solid, and menus and dialogs have their own darker surfaces.
 Use the background percentage in dark.css to adjust the amount of wallpaper
 that shows through. Whole-window opacity fades the text too.
 
+With Primary Space active, the launcher also loads Omarchy's current
+`theme/chat.css`. Your words appear in pale gold and replies appear in white
+directly over the wallpaper. The cache key includes both stylesheets.
+
 Edit dark.css to refine the palette. Fully quit Grok Bot and reopen it from
 the app menu to pick up changes. An existing instance keeps its current theme.
 

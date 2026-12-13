@@ -43,7 +43,7 @@ test('the wallpaper remains fixed through a move and browser zoom', async () => 
   const ctx = {
     document:{documentElement:root, body:{matches:()=>false}, contentType:'text/html'},
     location:{hostname:'discord.com',pathname:'/channels/@me'},
-    matchMedia:()=>({matches:false,addEventListener:noop}), createSkyContrast:noop,
+    matchMedia:()=>({matches:false,addEventListener:noop}), createSkyContrast:noop, watchDiscordMessages:noop,
     chrome:{
       runtime:{id:'fixture', getURL:name=>name, onMessage:event,
         sendMessage:async msg=> msg === 'night-sky-zoom' ? 1 : tile},

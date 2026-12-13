@@ -17,6 +17,7 @@
 !tests/component-scoping.sh
 !tests/night-sky-fields.sh
 !tests/night-sky-layout.cjs
+!tests/chat-messages.cjs
 
 !alacritty/
 !alacritty/alacritty.toml
@@ -287,7 +288,9 @@ omarchy/themes/
 !local/share/brave-night-sky/lib/darkreader.js
 !local/share/brave-night-sky/contrast.js
 !local/share/brave-night-sky/backdrop.css
+!local/share/brave-night-sky/chat.css
 !local/share/brave-night-sky/discord.css
+!local/share/brave-night-sky/discord.js
 !local/share/brave-night-sky/icon16.png
 !local/share/brave-night-sky/icon32.png
 !local/share/brave-night-sky/icon48.png

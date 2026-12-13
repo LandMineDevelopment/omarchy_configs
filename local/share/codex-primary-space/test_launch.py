@@ -39,6 +39,19 @@ def inspect_archive(path):
 
 
 class LauncherTest(unittest.TestCase):
+    def test_chat_follows_active_primary_space(self):
+        base = launch.THEME.read_bytes()
+        with tempfile.TemporaryDirectory() as root, patch.object(launch, 'CURRENT', Path(root)):
+            name = Path(root) / 'theme.name'
+            chat = Path(root) / 'theme/chat.css'
+            chat.parent.mkdir()
+            name.write_text('primary-space\n')
+            self.assertEqual(launch.stylesheet(), base)
+            chat.write_bytes(b'/* shared chat */')
+            self.assertEqual(launch.stylesheet(), base + b'\n' + chat.read_bytes())
+            name.write_text('another-theme\n')
+            self.assertEqual(launch.stylesheet(), base)
+
     def test_package_and_refresh(self):
         with tempfile.TemporaryDirectory(dir=launch.HERE) as root:
             package = Path(root) / 'installed'
