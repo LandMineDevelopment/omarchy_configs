@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Only an explicitly requested, pinned, clean personal theme may supply Lua.
 set -euo pipefail
-revision=96fd08f9623f6660ca1b62353ff81c57941995fe
+revision=11d9af20b844b2a6dd91b0e32deb0fc52b3ed429
 url=https://github.com/LandMineDevelopment/primary-space.git
 source_dir="$HOME/.local/share/themes/primary-space"
 link="$HOME/.config/omarchy/themes/primary-space"

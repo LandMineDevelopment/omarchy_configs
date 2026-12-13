@@ -66,7 +66,8 @@ class LauncherTests(unittest.TestCase):
                         self.assertEqual(data, b'untouched\x00binary')
                     if name == launcher.MAIN:
                         self.assertIn(b'createWindow(electron, options)', data)
-                        self.assertIn(b'restartAfterUpdate(destination, env)', data)
+                        self.assertIn(b'restartAfterUpdate(', data)
+                        self.assertIn(b'() => this.spawnLog(destination, [], env)', data)
                         self.assertIn(b'[Symbol.for("t3code.localTransparency")]: true', data)
                     if name == launcher.HOOK:
                         self.assertEqual(data, (launcher.ROOT / 'local-transparency.cjs').read_bytes())
@@ -79,6 +80,37 @@ class LauncherTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 launcher.patch_archive(path)
             self.assertEqual(path.read_bytes(), before)
+
+    def test_replacement_image_gets_a_new_cache_without_modifying_the_update(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / 'T3-Code.AppImage'
+
+            def extract(args, *, cwd, **kwargs):
+                self.assertNotEqual(Path(args[0]), image)
+                self.assertEqual(Path(args[0]).read_bytes(), image.read_bytes())
+                resources = cwd / 'squashfs-root/resources'
+                resources.mkdir(parents=True)
+                archive(resources / 'app.asar', {launcher.MAIN: image.read_bytes()})
+
+            with patch.object(launcher, 'SOURCE', image), \
+                 patch.object(launcher, 'CACHE', root / 'cache'), \
+                 patch.object(launcher.subprocess, 'run', side_effect=extract) as build:
+                image.write_text(MAIN_SOURCE)
+                first = launcher.prepare()
+                self.assertEqual(launcher.prepare(), first)
+                update = MAIN_SOURCE + '// newer release'
+                image.write_text(update)
+                second = launcher.prepare()
+                self.assertNotEqual(first, second)
+                self.assertEqual(image.read_text(), update)
+                self.assertEqual(build.call_count, 2)
+                self.assertTrue((first / 'resources/app.asar').is_file())
+                self.assertTrue((second / 'resources/app.asar').is_file())
+
+    def test_changed_restart_site_fails_closed(self):
+        with self.assertRaises(ValueError):
+            launcher.patch_main(MAIN_SOURCE.replace('this.spawnLog', 'this.launch'))
 
     def test_duplicate_constructor_fails_closed(self):
         with self.assertRaises(ValueError):
@@ -100,6 +132,7 @@ class LauncherTests(unittest.TestCase):
             self.assertEqual(args, [str(launcher.SOURCE), 't3code://app/welcome'])
             self.assertNotIn('APPDIR', env)
             self.assertNotIn('ELECTRON_RUN_AS_NODE', env)
+            self.assertEqual(env['T3CODE_DESKTOP_LAUNCHER_PATH'], str(launcher.LAUNCHER))
 
     def test_patched_launch_keeps_official_update_target_and_forwards_urls(self):
         cached = Path('/isolated/cache/squashfs-root')

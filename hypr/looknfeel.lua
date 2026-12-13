@@ -49,8 +49,9 @@
 --   },
 -- })
 
--- Keep T3 text opaque; the local launcher supplies background transparency.
-o.window("com\\.t3tools\\.T3Code", {
+-- T3 draws translucent backgrounds. Keep the wallpaper sharp and glyphs solid.
+o.window("^com\\.t3tools\\.T3Code$", {
+  no_blur = true,
   opacity = "1 override 1 override 1 override",
 })
 

@@ -1,18 +1,22 @@
 "use strict";
 
 const fs = require("node:fs");
-const { execFileSync } = require("node:child_process");
+const childProcess = require("node:child_process");
 
-exports.restartAfterUpdate = function (destination, env) {
+exports.restartAfterUpdate = function (destination, env, restartStock) {
   const launcher = env.T3CODE_DESKTOP_LAUNCHER_PATH;
-  if (!launcher || destination !== env.APPIMAGE) {
-    throw new Error("T3 Code update destination does not match the transparency launcher");
+  if (!launcher || destination !== env.APPIMAGE) return restartStock();
+  // The updater has already installed the new image. Only replace its restart
+  // if systemd can actually execute the launcher outside this app's service.
+  try {
+    childProcess.execFileSync("/usr/bin/systemd-run", [
+      "--user", "--collect", "--service-type=exec", `--unit=t3code-after-update-${process.pid}`,
+      "--", launcher, "--after-update", String(process.pid),
+    ], { stdio: "ignore" });
+  } catch (error) {
+    console.warn("[local-transparency] Restarting the official AppImage", error.message);
+    return restartStock();
   }
-  // The replacement must outlive the old app's service and wait for Electron's lock.
-  execFileSync("/usr/bin/systemd-run", [
-    "--user", "--collect", `--unit=t3code-after-update-${process.pid}`,
-    "--", launcher, "--after-update", String(process.pid),
-  ], { stdio: "ignore" });
 };
 
 // One tint layer beneath the UI. Changing alpha here never changes text opacity.

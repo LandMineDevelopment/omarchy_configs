@@ -52,6 +52,14 @@ save and graceful Brave exit first. Explicit command options pass through.
 Check with `~/.local/bin/omarchy-session-update --dry-run`. Do not issue a
 real power action for verification.
 
+## Brave toolbar
+
+In Brave's Appearance settings, open Theme and colors and enable Ultra dark
+with the device color scheme. This is a per-profile preference. The restore
+leaves browser profiles and system policies alone. Primary Space sets
+`chromium.theme` to black. Where Omarchy manages `BrowserThemeColor`,
+Brave still derives a gray active tab and a divider from that color.
+
 ## Brave experimental transparency
 
 The `brave-transparency` component archives the active extension 0.2.54 source,
@@ -115,6 +123,9 @@ The full restore excludes the override. The default protocol shim opens
 launcher reads `~/.local/share/t3code/T3-Code.AppImage` and prepares a separate
 cache with a translucent main window. The app's own updater keeps the original
 target. Use `~/.local/bin/t3code-nightly --stock` to bypass the patch.
+Select the Omarchy theme in T3 Code. Primary Space supplies the palette and
+chat styles. The Hyprland rule disables blur and keeps whole-window opacity
+at 100% so only the app's background layers are translucent.
 See [the launcher's notes](local/share/t3code-transparency/README.md).
 No T3 process is restarted by bootstrap.
 
