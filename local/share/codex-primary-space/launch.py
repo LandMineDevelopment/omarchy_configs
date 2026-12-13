@@ -18,6 +18,7 @@ APP = Path('/usr/lib/chatgpt')
 STOCK = Path('/usr/bin/codex-desktop')
 RESOURCE = Path('resources/webview.asar')
 THEME = HERE / 'dark.css'
+BACKDROP = HERE.parent / 'themes/primary-space/backdrop.css'
 WALLPAPER = HERE / 'primary-space1.jpg'
 CACHE = HERE / '.cache'
 
@@ -94,6 +95,8 @@ def discard_old_copies(current):
 
 def build():
     css = THEME.read_bytes()
+    if BACKDROP.is_file():
+        css += b'\n' + BACKDROP.read_bytes()
     image = WALLPAPER.read_bytes()
     if css.count(b'PRIMARY_SPACE_JPEG') != 1 or not image.startswith(b'\xff\xd8\xff'):
         raise ValueError('Wallpaper or stylesheet changed')

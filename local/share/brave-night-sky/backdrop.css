@@ -1,0 +1,34 @@
+/* Match 57.5% black over the native wallpaper at 60% brightness.
+   The default 58% shade passes 42% of the image. Multiplying by 0.607
+   leaves the same 25.5% of the original light as the native canvas.
+   Browser zoom scales CSS pixels. Tiling must never scale the blur radius. */
+@media screen and (forced-colors: none) {
+  html[data-night-sky],
+  html[data-codex-window-type="electron"][data-theme="dark"] {
+    --primary-space-filter: blur(calc(4.2px / var(--ns-zoom, 1))) saturate(1.24) brightness(.607);
+  }
+
+  /* Night Sky marks only pages that allow its canvas, including Discord. */
+  html[data-night-sky][data-sky-canvas]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2147483647;
+    pointer-events: none;
+    backdrop-filter: var(--primary-space-filter);
+  }
+
+  /* Theatre mode has its own wallpaper. Leave the video and controls above it. */
+  html[data-night-sky][data-sky-youtube]:not(:fullscreen):not(:has(:fullscreen))
+      ytd-watch-flexy:not([fullscreen]) #movie_player:not(.ytp-fullscreen) {
+    isolation: isolate;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      backdrop-filter: var(--primary-space-filter);
+    }
+  }
+}

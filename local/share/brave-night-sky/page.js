@@ -6,7 +6,11 @@
   const youtube = /(^|\.)youtube\.com$/.test(location.hostname);
   const defaults = { disabled: [], backdrop: 1, shade: 58, convert: true };
   const files = ['', 'primary-space1.jpg', 'primary-space2.png', 'primary-space3.png'];
+  // Resolve assets once while the extension context is valid. An old tab may
+  // still receive focus/resize events during a browser or extension update.
+  const images = files.map(name => name && chrome.runtime.getURL('backgrounds/' + name));
   const sizes = [0, 3440/1440, 3840/2160, 4660/2160];
+  let zoom = 1;
   let settings, active = false, converted = false, timer, lastPosition;
   const contrast = createSkyContrast(queue);
   const marked = new Set();
@@ -25,21 +29,24 @@
   }
   function position() {
     const id = files[settings.backdrop] ? Number(settings.backdrop) : 1;
-    const size = Math.max(screen.width, innerWidth);
-    const height = Math.max(screen.height, innerHeight);
+    // With no reliable window origin, fit to the pane height plus space
+    // for the desktop bar and browser chrome. A left and a right tile of
+    // equal height must keep the same image scale and blur.
+    const placed = (screenX !== 0 || screenY !== 0) && outerHeight - innerHeight >= 24;
+    const size = placed ? Math.max(screen.width / zoom, innerWidth) : innerWidth;
+    const height = placed ? Math.max(screen.height / zoom, innerHeight) : innerHeight * 1.13;
     const ratio = sizes[id];
     const w = Math.max(size, height * ratio);
     const h = w / ratio;
-    // Align a fixed background to the monitor, independent of page scroll.
-    const x = (size-w)/2 - window.screenX - Math.max(0,(outerWidth-innerWidth)/2);
-    const y = (height-h)/2 - window.screenY - Math.max(0,outerHeight-innerHeight);
-    const pos = [w,h,x,y,id,settings.shade].join();
+    const x = (size-w)/2 - (placed ? screenX + Math.max(0,(outerWidth-innerWidth)/2) : 0);
+    const y = (height-h)/2 - (placed ? screenY + outerHeight-innerHeight : height-innerHeight);
+    const pos = [w,h,x,y,id,settings.shade,zoom].join();
     if (pos === lastPosition && root.style.getPropertyValue('--ns-size')) return;
     lastPosition = pos;
     const shade = Math.max(.46,Math.min(.86,settings.shade/100));
-    const image = chrome.runtime.getURL('backgrounds/' + files[id]);
+    const image = images[id];
     root.style.setProperty('--ns-space', 'linear-gradient(rgb(0 0 0 / '+shade+'),rgb(0 0 0 / '+shade+')), url("'+image+'")');
-    root.style.setProperty('--ns-stage', 'linear-gradient(rgb(0 0 0 / '+(shade-.23)+'),rgb(0 0 0 / '+(shade-.23)+')), url("'+image+'")');
+    root.style.setProperty('--ns-zoom', String(zoom));
     root.style.setProperty('--ns-size', w+'px '+h+'px');
     root.style.setProperty('--ns-pos', x+'px '+y+'px');
   }
@@ -86,6 +93,7 @@
   }
   function queue() {
     if (timer || !active || root.dataset.nightSky === 'discord' || document.hidden) return;
+    if (!chrome.runtime?.id) {stop(); return;}
     timer = setTimeout(() => { timer = 0; sweep(); }, 160);
   }
   const observer = new MutationObserver(records => {
@@ -106,7 +114,7 @@
     delete root.dataset.skyCanvas;
     delete root.dataset.skyYoutube;
     delete root.dataset.skySite;
-    for (const name of ['--ns-space','--ns-stage','--ns-size','--ns-pos']) root.style.removeProperty(name);
+    for (const name of ['--ns-space','--ns-zoom','--ns-size','--ns-pos']) root.style.removeProperty(name);
     if (converted) { DarkReader.disable(); converted = false; }
   }
   function start() {
@@ -161,7 +169,14 @@
     settings = next;
     try { start(); } catch (error) { stop(); console.warn('Night Sky skipped this page.',error); }
   }
+  function setZoom(value) {
+    if (!Number.isFinite(value) || value <= 0 || value === zoom) return;
+    zoom = value;
+    if (active) position();
+  }
+  chrome.runtime.sendMessage('night-sky-zoom').then(setZoom, () => setZoom(1));
   chrome.runtime.onMessage.addListener((request, sender, reply) => {
+    if (request?.type === 'night-sky-zoom') setZoom(request.zoom);
     if (request === 'night-sky-status') reply({active, forced: forced.matches});
   });
   chrome.storage.local.get(defaults).then(apply);

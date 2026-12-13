@@ -107,7 +107,7 @@
      backdrop, not video geometry, subtitles, overlays or player controls. */
   html[data-night-sky][data-sky-youtube]:not(:fullscreen):not(:has(:fullscreen))
       ytd-watch-flexy:not([fullscreen]) #movie_player:not(.ytp-fullscreen) {
-    background: var(--ns-stage) center / auto no-repeat fixed #000 !important;
+    background: var(--ns-space) center / auto no-repeat fixed #000 !important;
     background-size: auto, var(--ns-size) !important;
     background-position: center, var(--ns-pos) !important;
     background-attachment: fixed !important;

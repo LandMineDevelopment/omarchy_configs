@@ -32,5 +32,6 @@ installed release without opening a window.
 
 The launcher uses a 20% tint for messages and the composer. Primary Space
 clears that tint on sent messages so pale gold text floats on the canvas.
-Replies are white. The T3 Hyprland rule keeps the wallpaper sharp and the
-whole window at full opacity.
+Replies are white. Primary Space adds 15% black over the launcher's 50%
+canvas for a combined 57.5% tint. Hyprland blurs the wallpaper once and
+keeps the whole window at full opacity.

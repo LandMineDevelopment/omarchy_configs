@@ -39,6 +39,7 @@ grep -Fq "$XDG_DATA_HOME/brave-media-transparency/extension" "$XDG_CONFIG_HOME/b
 [[ -s "$XDG_STATE_HOME/omarchy-tracker/activity.html" ]]
 ./bootstrap.sh --profile omarchy --component t3-transparency --component night-sky > /dev/null
 [[ -x "$HOME/.local/bin/t3code-nightly" && -f "$XDG_DATA_HOME/brave-night-sky/manifest.json" ]]
+cmp local/share/brave-night-sky/backdrop.css "$XDG_DATA_HOME/brave-night-sky/backdrop.css"
 guard="$HOME/.local/lib/primary-space/omarchy-theme-set-browser"
 env_file="$XDG_CONFIG_HOME/uwsm/env.d/91-brave-primary-space"
 [[ -x $guard && -f $env_file ]]

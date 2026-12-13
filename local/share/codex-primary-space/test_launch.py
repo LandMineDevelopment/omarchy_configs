@@ -43,7 +43,9 @@ class LauncherTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=launch.HERE) as root:
             package = Path(root) / 'installed'
             subprocess.run(['cp', '-a', '--reflink=auto', launch.APP, package], check=True)
-            with patch.object(launch, 'APP', package), patch.object(launch, 'CACHE', Path(root) / 'cache'):
+            backdrop = Path(root) / 'backdrop.css'
+            with patch.object(launch, 'APP', package), patch.object(launch, 'CACHE', Path(root) / 'cache'), \
+                 patch.object(launch, 'BACKDROP', backdrop):
                 source = inspect_archive(package / launch.RESOURCE)
                 app, command = launch.build()
                 self.assertEqual(app, launch.build()[0])
@@ -61,6 +63,11 @@ class LauncherTest(unittest.TestCase):
                 self.assertFalse(app.exists())
                 self.assertEqual(inspect_archive(package / launch.RESOURCE), source)
                 self.assertEqual(inspect_archive(newer / launch.RESOURCE), result)
+                backdrop.write_bytes(b':root { --primary-space-filter: blur(4.2px) }')
+                themed, _ = launch.build()
+                self.assertNotEqual(themed, newer)
+                self.assertIn(backdrop.read_bytes(), (themed / launch.RESOURCE).read_bytes())
+                self.assertEqual(inspect_archive(package / launch.RESOURCE), source)
 
     def test_unrecognized_package_fallback(self):
         with patch.object(launch, 'STOCK', launch.THEME), patch.object(launch.os, 'execv') as execute, \

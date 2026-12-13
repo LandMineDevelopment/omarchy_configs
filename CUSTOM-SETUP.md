@@ -101,6 +101,24 @@ they are not the installed runtime. The old Brave workaround rollback hook is ar
 as `brave-wayland-autofix.reference`, not installed as an update hook, because its
 unconditional launcher deletion can erase another custom browser launcher.
 
+## Shared wallpaper treatment
+
+Primary Space sets the Hyprland blur after Omarchy loads the bar and dock.
+The common rule in `hypr/looknfeel.lua` keeps whole-window opacity at 100%
+in every focus state. Ghostty, T3 and Grok Bot use a 57.5% black background
+over that blur. Ghostty requests it through its normal theme configuration.
+
+Brave, Discord web apps and Codex show a fixed wallpaper. They use the
+filter in Primary Space's `backdrop.css` to match the native blur and tint.
+The radius stays fixed when tiling. When Wayland withholds a reliable window
+position, each window centers its own crop. The planet may repeat at a split.
+The default Night Sky shade is 58%. A custom shade changes its brightness.
+
+When updating the reviewed theme pin, copy `backdrop.css` unchanged into
+`local/share/brave-night-sky/`. The extension must bundle its own assets.
+`./configctl theme` checks this copy against an installed pinned checkout.
+Codex reads the personal theme file at launch and has a standalone fallback.
+
 ## Night Sky, Discord, Codex and Grok Bot
 
 The optional `night-sky` component captures the separate browser wallpaper
@@ -144,8 +162,8 @@ launcher reads `~/.local/share/t3code/T3-Code.AppImage` and prepares a separate
 cache with a translucent main window. The app's own updater keeps the original
 target. Use `~/.local/bin/t3code-nightly --stock` to bypass the patch.
 Select the Omarchy theme in T3 Code. Primary Space supplies the palette and
-chat styles. The Hyprland rule disables blur and keeps whole-window opacity
-at 100% so only the app's background layers are translucent.
+chat styles. The shared Hyprland rule lets the wallpaper blur behind the
+translucent background while keeping the foreground opaque.
 See [the launcher's notes](local/share/t3code-transparency/README.md).
 No T3 process is restarted by bootstrap.
 

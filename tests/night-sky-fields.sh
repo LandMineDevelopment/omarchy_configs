@@ -4,15 +4,16 @@ set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-cp "$repo"/local/share/brave-night-sky/{page,discord}.css "$tmp/"
+cp "$repo"/local/share/brave-night-sky/{page,backdrop,discord}.css "$tmp/"
 cat >"$tmp/fields.html" <<'HTML'
 <!doctype html>
-<html data-night-sky="dark" data-sky-youtube>
+<html data-night-sky="dark" data-sky-youtube data-sky-canvas>
 <style>
   input,textarea,div,button,label { outline:none }
   [aria-invalid=true] { outline: 1px solid red }
 </style>
 <link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="backdrop.css">
 <link rel="stylesheet" href="discord.css">
 <input id="plain" data-sky-field="light"><textarea id="notes" data-sky-field="dark"></textarea>
 <input id="readonly" data-sky-field="light" readonly><input id="disabled" data-sky-field="light" disabled>
@@ -30,6 +31,15 @@ cat >"$tmp/fields.html" <<'HTML'
   const style = id => getComputedStyle(element(id));
   function check(ok, message) { if (!ok) throw Error(message); }
   try {
+    const root = document.documentElement;
+    const filter = () => getComputedStyle(root, '::before').backdropFilter;
+    check(filter() === 'blur(4.2px) saturate(1.24) brightness(0.607)', 'wallpaper filter');
+    root.style.setProperty('--ns-zoom', '2');
+    check(filter().startsWith('blur(2.1px)'), 'zoom compensation');
+    root.style.removeProperty('--ns-zoom');
+    delete root.dataset.skyCanvas;
+    check(filter() === 'none', 'no canvas');
+    root.dataset.skyCanvas = '';
     const gold = 'rgba(255, 204, 102, 0.58)';
     check(style('plain').outlineColor === gold && style('plain').outlineWidth === '1px', 'plain field');
     check(style('notes').outlineColor === 'rgb(137, 90, 8)', 'amber on light backgrounds');
@@ -44,8 +54,11 @@ cat >"$tmp/fields.html" <<'HTML'
     element('nested').focus();
     check(style('nested').outlineStyle === 'none' && style('label').outlineWidth === '2px', 'label focus');
     document.documentElement.dataset.nightSky = 'discord';
+    check(filter().startsWith('blur(4.2px)'), 'Discord backdrop');
+    check(style('discord').opacity === '1', 'opaque controls');
     check(style('discord').boxShadow.includes(gold), 'Discord search');
     delete document.documentElement.dataset.nightSky;
+    check(filter() === 'none', 'disabled backdrop');
     check(style('plain').outlineStyle === 'none', 'disabled extension');
     document.body.textContent = 'field-test-passed';
   } catch (error) { document.body.textContent = 'Failure: ' + error.message; }

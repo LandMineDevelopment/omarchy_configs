@@ -287,6 +287,7 @@ omarchy/themes/
 !local/share/brave-night-sky/lib/LICENSE
 !local/share/brave-night-sky/lib/darkreader.js
 !local/share/brave-night-sky/contrast.js
+!local/share/brave-night-sky/backdrop.css
 !local/share/brave-night-sky/discord.css
 !local/share/brave-night-sky/icon16.png
 !local/share/brave-night-sky/icon32.png

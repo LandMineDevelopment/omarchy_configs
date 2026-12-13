@@ -5,7 +5,11 @@ instance first. The stock profile, URL arguments, Wayland options and
 Codex settings remain in use.
 
 The dark window displays a bundled copy of the Primary Space wallpaper
-beneath a black tint. This is a fixed backdrop. Other windows and changes
+beneath a black tint. The frame filters this wallpaper once using the
+personal theme's `~/.local/share/themes/primary-space/backdrop.css`.
+Changes to that file rebuild the private copy at launch. Without it,
+`dark.css` provides the same default filter. This is a fixed backdrop.
+Other windows and changes
 to the desktop wallpaper do not show through. Primary and secondary text,
 sidebar labels, and placeholder colors are solid. Keep the Hyprland
 opacity for the `chatgpt` class at 1 in every focus state. The theme does

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Only an explicitly requested, pinned, clean personal theme may supply Lua.
 set -euo pipefail
-revision=2a0cf41e5bd179c14a97c9cbaeeb27fa0c7bde81
+revision=1f452e43f766517b123c856c417c1fa970d66643
 url=https://github.com/LandMineDevelopment/primary-space.git
 source_dir="$HOME/.local/share/themes/primary-space"
 link="$HOME/.config/omarchy/themes/primary-space"
@@ -33,6 +33,8 @@ if [[ -d "$source_dir/.git" ]]; then
   changes=$(git -C "$source_dir" status --porcelain --untracked-files=all --ignored)
   [[ -z "$changes" ]] || fail 'Theme has local changes. Review them independently first.'
   [[ -f "$source_dir/backgrounds/$wallpaper" ]] || fail 'Missing background.'
+  cmp -s "$source_dir/backdrop.css" "$(dirname -- "${BASH_SOURCE[0]}")/../local/share/brave-night-sky/backdrop.css" ||
+    fail 'Night Sky backdrop.css differs from the pinned Primary Space theme. Update both together.'
 fi
 
 if (($# == 0)); then

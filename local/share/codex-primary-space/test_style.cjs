@@ -41,7 +41,7 @@ const {chromium} = require("playwright");
         <main data-app-shell-main-surface="default">
           <div class="workspace"><div data-app-shell-main-pane>Thread <small>Metadata</small></div></div>
           <section data-thread-find-target="conversation"><span class="description">Transcript label</span></section>
-          <input placeholder="Ask anything"><button>Send</button><video></video>
+          <input placeholder="Ask anything"><span class="composer-placeholder" style="opacity:.5">Ask</span><button>Send</button><video></video>
           <div role="menu">Tools</div>
         </main>
       </div>
@@ -50,7 +50,11 @@ const {chromium} = require("playwright");
       (element, [key,pseudo]) => getComputedStyle(element,pseudo)[key],
       [property, pseudo]
     );
-    assert((await check("[data-app-shell-frame]", "backgroundImage")).includes("data:image/jpeg;base64,"));
+    assert((await check("body", "backgroundImage")).includes("data:image/jpeg;base64,"));
+    assert.equal(await check("[data-app-shell-frame]", "backgroundImage"), "none");
+    assert.match(await check("[data-app-shell-frame]", "backdropFilter"), /^blur\(4\.2px\)/);
+    await page.setViewportSize({width:650, height:720});
+    assert.match(await check("[data-app-shell-frame]", "backdropFilter"), /^blur\(4\.2px\)/);
     assert.equal(await check("[data-app-shell-surface-backing]","backgroundColor"), "rgba(0, 0, 0, 0)");
     assert.equal(await check(".workspace","backgroundColor","::before"), "rgba(0, 0, 0, 0)");
     assert.equal(await check("[data-app-shell-main-pane]","backgroundColor"), "rgba(0, 0, 0, 0)");
@@ -64,7 +68,9 @@ const {chromium} = require("playwright");
     assert.equal(await check("aside","color"),"rgb(240, 242, 247)");
     assert.equal(await check(".description","color"),"rgb(185, 192, 207)");
     assert.equal(await check("small","color"),"rgb(185, 192, 207)");
-    assert.equal(await check("input","color","::placeholder"),"rgb(185, 192, 207)");
+    assert.equal(await check("input","color","::placeholder"),"rgb(199, 208, 223)");
+    assert.equal(await check(".composer-placeholder","opacity"),"1");
+    assert.equal(await check(".composer-placeholder","color"),"rgb(199, 208, 223)");
     await page.emulateMedia({forcedColors:"active"});
     assert.equal(await check("body","backgroundImage"),"none");
     await page.emulateMedia({forcedColors:"none"});
