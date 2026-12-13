@@ -196,13 +196,14 @@ while IFS= read -r -d '' path; do
   # Browser trials and T3 AppImage overrides require explicit selection.
   if ((${#requested_components[@]} == 0)); then
     case "$path" in
-      local/share/brave-night-sky/*) continue ;;
+      local/share/brave-night-sky/*|local/lib/primary-space/*|uwsm/env.d/91-brave-primary-space) continue ;;
       local/bin/t3code-nightly|local/share/t3code-transparency/*|local/share/applications/t3code.desktop|local/share/applications/t3code-url-handler.desktop) continue ;;
     esac
   fi
 
   if [[ "$profile" == arch ]]; then
     case "$path" in
+      local/lib/primary-space/*|uwsm/env.d/91-brave-primary-space) continue ;;
       local/share/codex-primary-space/*|local/share/applications/chatgpt.desktop|local/share/applications/Discord.desktop) continue ;;
       local/share/applications/omarchy-tracker.desktop|local/bin/omarchy-tracker|local/share/omarchy-tracker/*|systemd/user/omarchy-tracker.service) continue ;;
       folio/*|uwsm/env.d/90-session-power|local/lib/omarchy-session/*|local/bin/omarchy-session-update) continue ;;

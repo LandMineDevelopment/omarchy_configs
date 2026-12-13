@@ -26,6 +26,7 @@ if ./bootstrap.sh --profile omarchy --package-set unknown --dry-run >/dev/null 2
 [[ ! -e "$XDG_CONFIG_HOME/later.txt" && ! -e "$XDG_CONFIG_HOME/AGENTS.md" ]]
 [[ ! -e "$XDG_DATA_HOME/applications/t3code.desktop" && ! -e "$HOME/.local/bin/t3code-nightly" ]]
 [[ ! -e "$XDG_DATA_HOME/brave-night-sky" && ! -e "$XDG_STATE_HOME/omarchy-tracker" ]]
+[[ ! -e "$HOME/.local/lib/primary-space" && ! -e "$XDG_CONFIG_HOME/uwsm/env.d/91-brave-primary-space" ]]
 [[ -x "$HOME/.local/bin/omarchy-tracker" && -f "$XDG_CONFIG_HOME/systemd/user/omarchy-tracker.service" ]]
 [[ -x "$HOME/.local/bin/omarchy-session-update" && -L "$HOME/.local/lib/omarchy-session/power-path/reboot" ]]
 [[ "$(readlink "$HOME/.local/lib/omarchy-session/power-path/reboot")" == omarchy-system ]]
@@ -38,6 +39,19 @@ grep -Fq "$XDG_DATA_HOME/brave-media-transparency/extension" "$XDG_CONFIG_HOME/b
 [[ -s "$XDG_STATE_HOME/omarchy-tracker/activity.html" ]]
 ./bootstrap.sh --profile omarchy --component t3-transparency --component night-sky > /dev/null
 [[ -x "$HOME/.local/bin/t3code-nightly" && -f "$XDG_DATA_HOME/brave-night-sky/manifest.json" ]]
+guard="$HOME/.local/lib/primary-space/omarchy-theme-set-browser"
+env_file="$XDG_CONFIG_HOME/uwsm/env.d/91-brave-primary-space"
+[[ -x $guard && -f $env_file ]]
+(
+  initial=$PATH
+  source "$env_file"
+  [[ $PATH == "$initial" ]]
+  mkdir -p "$HOME/.local/share/brave-primary-space"
+  echo sample > "$HOME/.local/share/brave-primary-space/Cached Theme.pak"
+  source "$env_file"
+  source "$env_file"
+  [[ $PATH == "${guard%/*}:$initial" && $(command -v omarchy-theme-set-browser) == "$guard" ]]
+)
 grep -Fq "Exec=\"$HOME/.local/bin/t3code-nightly\" %U" "$XDG_DATA_HOME/applications/t3code.desktop"
 python - "$XDG_DATA_HOME/brave-night-sky" <<'PY'
 import json, sys
@@ -60,5 +74,7 @@ mkdir -p "$HOME"
 ./bootstrap.sh --profile arch >/dev/null
 [[ ! -e "$HOME/.local/bin/omarchy-tracker" && ! -e "$XDG_CONFIG_HOME/uwsm/env.d/90-session-power" ]]
 [[ ! -e "$XDG_DATA_HOME/grok-bot-primary-space" && ! -e "$XDG_DATA_HOME/codex-primary-space" ]]
+./bootstrap.sh --profile arch --component night-sky >/dev/null
+[[ ! -e "$HOME/.local/lib/primary-space" && ! -e "$XDG_CONFIG_HOME/uwsm/env.d/91-brave-primary-space" ]]
 cmp "$XDG_CONFIG_HOME/mimeapps.list" profiles/arch/mimeapps.list
 echo 'Portable desktop checks passed.'

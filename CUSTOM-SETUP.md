@@ -54,11 +54,26 @@ real power action for verification.
 
 ## Brave toolbar
 
-In Brave's Appearance settings, open Theme and colors and enable Ultra dark
-with the device color scheme. This is a per-profile preference. The restore
-leaves browser profiles and system policies alone. Primary Space sets
-`chromium.theme` to black. Where Omarchy manages `BrowserThemeColor`,
-Brave still derives a gray active tab and a divider from that color.
+Use the device color scheme and enable Ultra dark in Brave's Appearance
+settings. Follow the [Primary Space installation notes](https://github.com/LandMineDevelopment/primary-space#brave)
+to load H6 from `~/.local/share/brave-primary-space`. The optional theme uses
+Brave's own tab clipping so the thin gold line stays continuous at any width.
+The restore leaves browser profiles and machine policies alone.
+
+Omarchy's managed `BrowserThemeColor` blocks H6 and gives even black a gray
+active tab. On a personal installation the administrator can remove that one
+key from `/etc/brave/policies/managed/color.json`, keeping
+`{"BrowserColorScheme":"device"}`, and refresh policies in `brave://policy`.
+Check the policy again if a system migration or a theme change resets H6.
+
+With the optional `night-sky` component, the next UWSM login and
+`./configctl theme --apply` recognize a locally loaded H6. A user command
+skips the redundant browser retint only when Primary Space matches that
+theme, Brave has the device-only policy and the other installed browsers
+already have the expected black policy. Other calls go to the packaged
+command. No privileged hook runs. To opt out, reset the theme in Brave and
+move the local `brave-primary-space` directory aside. Run
+`omarchy theme set t3code` for a T3-only refresh.
 
 ## Brave experimental transparency
 
@@ -95,6 +110,11 @@ with `./bootstrap.sh --component night-sky` and use the browser's Load
 unpacked action on `~/.local/share/brave-night-sky`. Use one browser styling
 extension at a time. No browser profile or site exceptions are copied.
 Night Sky supplies a fixed backdrop without loading a compositor plugin.
+On enabled pages, editable fields get a thin gold outline and brighter
+keyboard focus. Search controls with a shared frame use one outline.
+Brave's native address bar is outside the page. After updating these styles,
+reload Night Sky in Brave's extensions manager and refresh pages when ready.
+Run `bash tests/night-sky-fields.sh` to check the styles in a temporary profile.
 
 The Omarchy `codex-theme` and `grok-theme` components install launchers and
 source. The matching packages must be installed. Codex uses a bundled fixed

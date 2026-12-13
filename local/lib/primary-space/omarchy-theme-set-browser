@@ -1,0 +1,23 @@
+#!/bin/bash
+# Omarchy rewrites all installed browsers if even one color differs. Preserve
+# a local H6 choice only on an otherwise redundant Primary Space refresh.
+set -eu
+current="$HOME/.local/state/omarchy/current"
+brave="$HOME/.local/share/brave-primary-space"
+
+if [[ $# == 0 && -s "$brave/Cached Theme.pak" &&
+      -f "$current/theme.name" && $(<"$current/theme.name") == primary-space &&
+      -f "$current/theme/chromium.theme" && $(<"$current/theme/chromium.theme") == '0, 0, 0' ]] &&
+   cmp -s "$brave/manifest.json" "$current/theme/brave/manifest.json" &&
+   jq -e '. == {"BrowserColorScheme":"device"}' /etc/brave/policies/managed/color.json >/dev/null; then
+  for dir in /etc/{chromium,opt/chrome,opt/edge}/policies/managed; do
+    [[ -d $dir ]] || continue
+    file="$dir/color.json"
+    if [[ ! -f $file || -L $file || $(stat -c '%u:%g %a' "$file") != '0:0 644' ||
+          $(<"$file") != '{"BrowserThemeColor": "#000000", "BrowserColorScheme": "device"}' ]]; then
+      exec /usr/bin/omarchy-theme-set-browser "$@"
+    fi
+  done
+  exit 0
+fi
+exec /usr/bin/omarchy-theme-set-browser "$@"

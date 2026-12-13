@@ -15,6 +15,7 @@
 !profiles/**
 !tests/
 !tests/component-scoping.sh
+!tests/night-sky-fields.sh
 
 !alacritty/
 !alacritty/alacritty.toml
@@ -239,8 +240,11 @@ omarchy/themes/
 !uwsm/
 !uwsm/env.d/
 !uwsm/env.d/90-session-power
+!uwsm/env.d/91-brave-primary-space
 !local/bin/omarchy-session-update
 !local/lib/
+!local/lib/primary-space/
+!local/lib/primary-space/omarchy-theme-set-browser
 !local/lib/omarchy-session/
 !local/lib/omarchy-session/power-path/
 !local/lib/omarchy-session/power-path/omarchy-system

@@ -30,6 +30,7 @@ Run `python -B test_launcher.py` and `node --test test_window.cjs` to check
 the update paths. Run `~/.local/bin/t3code-nightly --prepare` to verify the
 installed release without opening a window.
 
-The launcher tints message and composer surfaces by 20%. Primary Space adds
-the dark chat backings and gold selection edge. The T3 Hyprland rule keeps
-the wallpaper sharp and the whole window at full opacity.
+The launcher uses a 20% tint for messages and the composer. Primary Space
+clears that tint on sent messages so pale gold text floats on the canvas.
+Replies are white. The T3 Hyprland rule keeps the wallpaper sharp and the
+whole window at full opacity.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Only an explicitly requested, pinned, clean personal theme may supply Lua.
 set -euo pipefail
-revision=11d9af20b844b2a6dd91b0e32deb0fc52b3ed429
+revision=2a0cf41e5bd179c14a97c9cbaeeb27fa0c7bde81
 url=https://github.com/LandMineDevelopment/primary-space.git
 source_dir="$HOME/.local/share/themes/primary-space"
 link="$HOME/.config/omarchy/themes/primary-space"
@@ -42,5 +42,7 @@ fi
 command -v omarchy >/dev/null || fail 'Run this in an Omarchy session.'
 mkdir -p -- "$(dirname "$link")"
 [[ -L "$link" ]] || ln -sT -- "$source_dir" "$link"
+# A restore can precede the first UWSM login with the optional H6 theme.
+source "$(dirname -- "${BASH_SOURCE[0]}")/../uwsm/env.d/91-brave-primary-space"
 omarchy theme set primary-space
 omarchy theme bg set "$HOME/.local/state/omarchy/current/theme/backgrounds/$wallpaper"

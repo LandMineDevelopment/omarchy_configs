@@ -1,0 +1,8 @@
+# Only opt in after Brave has loaded the separate H6 theme.
+if [ -s "$HOME/.local/share/brave-primary-space/Cached Theme.pak" ] &&
+   [ -x "$HOME/.local/lib/primary-space/omarchy-theme-set-browser" ]; then
+  case ":$PATH:" in
+    *":$HOME/.local/lib/primary-space:"*) ;;
+    *) export PATH="$HOME/.local/lib/primary-space:$PATH" ;;
+  esac
+fi
