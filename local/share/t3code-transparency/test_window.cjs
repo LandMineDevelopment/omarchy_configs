@@ -1,6 +1,32 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createWindow } = require('./local-transparency.cjs');
+const childProcess = require('node:child_process');
+const { createWindow, restartAfterUpdate } = require('./local-transparency.cjs');
+
+const update = { APPIMAGE: '/app/T3-Code.AppImage', T3CODE_DESKTOP_LAUNCHER_PATH: '/bin/launcher' };
+
+test('updated app starts once through the launcher after the old process exits', (t) => {
+  const run = t.mock.method(childProcess, 'execFileSync', () => {});
+  restartAfterUpdate(update.APPIMAGE, update, () => assert.fail('unexpected stock restart'));
+  assert.equal(run.mock.callCount(), 1);
+  const [command, args] = run.mock.calls[0].arguments;
+  assert.equal(command, '/usr/bin/systemd-run');
+  assert.ok(args.includes('--service-type=exec'));
+  assert.deepEqual(args.slice(-3), [update.T3CODE_DESKTOP_LAUNCHER_PATH, '--after-update', String(process.pid)]);
+});
+
+test('the upstream restart survives a changed destination or unavailable launcher', (t) => {
+  const run = t.mock.method(childProcess, 'execFileSync', () => { throw new Error('no service'); });
+  t.mock.method(console, 'warn', () => {});
+  const stock = t.mock.fn();
+  restartAfterUpdate('/different.AppImage', update, stock);
+  restartAfterUpdate(update.APPIMAGE, { APPIMAGE: update.APPIMAGE }, stock);
+  assert.equal(run.mock.callCount(), 0);
+  assert.equal(stock.mock.callCount(), 2);
+  restartAfterUpdate(update.APPIMAGE, update, stock);
+  assert.equal(run.mock.callCount(), 1);
+  assert.equal(stock.mock.callCount(), 3);
+});
 
 class Window {
   constructor(options) {

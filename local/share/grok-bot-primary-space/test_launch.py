@@ -33,6 +33,19 @@ def inspect_archive(path):
 
 
 class LauncherTest(unittest.TestCase):
+    def test_chat_follows_active_primary_space(self):
+        base = launch.THEME.read_bytes()
+        with tempfile.TemporaryDirectory() as root, patch.object(launch, 'CURRENT', Path(root)):
+            name = Path(root) / 'theme.name'
+            chat = Path(root) / 'theme/chat.css'
+            chat.parent.mkdir()
+            name.write_text('primary-space\n')
+            self.assertEqual(launch.stylesheet(), base)
+            chat.write_bytes(b'/* shared chat */')
+            self.assertEqual(launch.stylesheet(), base + b'\n' + chat.read_bytes())
+            name.write_text('another-theme\n')
+            self.assertEqual(launch.stylesheet(), base)
+
     def test_package_and_reload(self):
         with tempfile.TemporaryDirectory() as root, patch.object(launch, 'CACHE', Path(root)):
             app, command = launch.build()
@@ -55,9 +68,11 @@ class LauncherTest(unittest.TestCase):
 
     def test_dark_surfaces_do_not_dim_ink(self):
         css = launch.THEME.read_text()
-        self.assertIn("background-color: rgb(0 0 0 / 72%)", css)
+        self.assertIn("background-color: rgb(0 0 0 / 45%)", css)
         self.assertNotRegex(css, r'\bopacity:\s*(?!1\b)\S')
         ink = re.findall(r'--sand-(?:text|icon)-\w+:\s*(\S+) ', css)
+        self.assertIn("--cursor-placeholder-opacity: 1 !important", css)
+        self.assertIn(".ProseMirror p.is-editor-empty:first-child::before", css)
         self.assertEqual(len(ink), 8)
         for color in ink:
             self.assertRegex(color, r'^#(?:[0-9a-f]{3}|[0-9a-f]{6})$')

@@ -15,15 +15,12 @@ const {chromium} = require("playwright");
       env: {HOME:home, TMPDIR:home, PATH:process.env.PATH}
     });
     const page = await browser.newPage({offline:true, colorScheme:"dark"});
-    const theme = fs.readFileSync(path.join(__dirname,"dark.css"),"utf8").replace(
-      "PRIMARY_SPACE_JPEG",
-      "data:image/jpeg;base64," + fs.readFileSync(path.join(__dirname,"primary-space1.jpg")).toString("base64")
-    );
+    const theme = fs.readFileSync(path.join(__dirname,"dark.css"),"utf8");
     await page.setContent(`<!doctype html>
       <html data-codex-window-type="electron" data-codex-window-chrome="application-menu"
         data-theme="dark" class="electron-opaque">
       <style>
-        body, [data-app-shell-frame], [data-app-shell-surface-backing] { background:black; }
+        html, body, [data-app-shell-frame], [data-app-shell-surface-backing] { background:black; }
         .sidebar-foreground { --color-text:rgba(255,255,255,.5); color:var(--color-text) }
         main { color:var(--app-color-text-foreground); background-color:black }
         .workspace::before { content:""; background-color:black }
@@ -41,7 +38,7 @@ const {chromium} = require("playwright");
         <main data-app-shell-main-surface="default">
           <div class="workspace"><div data-app-shell-main-pane>Thread <small>Metadata</small></div></div>
           <section data-thread-find-target="conversation"><span class="description">Transcript label</span></section>
-          <input placeholder="Ask anything"><button>Send</button><video></video>
+          <input placeholder="Ask anything"><span class="composer-placeholder" style="opacity:.5">Ask</span><button>Send</button><video></video>
           <div role="menu">Tools</div>
         </main>
       </div>
@@ -50,7 +47,15 @@ const {chromium} = require("playwright");
       (element, [key,pseudo]) => getComputedStyle(element,pseudo)[key],
       [property, pseudo]
     );
-    assert((await check("[data-app-shell-frame]", "backgroundImage")).includes("data:image/jpeg;base64,"));
+    for (const width of [1800, 650]) {
+      await page.setViewportSize({width, height:720});
+      assert.equal(await check("html","backgroundColor"), "rgba(0, 0, 0, 0.45)");
+      for (const selector of ["html", "body", "[data-app-shell-frame]"]) {
+        assert.equal(await check(selector, "backgroundImage"), "none");
+        assert.equal(await check(selector, "backdropFilter"), "none");
+        if (selector !== "html") assert.equal(await check(selector, "backgroundColor"), "rgba(0, 0, 0, 0)");
+      }
+    }
     assert.equal(await check("[data-app-shell-surface-backing]","backgroundColor"), "rgba(0, 0, 0, 0)");
     assert.equal(await check(".workspace","backgroundColor","::before"), "rgba(0, 0, 0, 0)");
     assert.equal(await check("[data-app-shell-main-pane]","backgroundColor"), "rgba(0, 0, 0, 0)");
@@ -64,12 +69,14 @@ const {chromium} = require("playwright");
     assert.equal(await check("aside","color"),"rgb(240, 242, 247)");
     assert.equal(await check(".description","color"),"rgb(185, 192, 207)");
     assert.equal(await check("small","color"),"rgb(185, 192, 207)");
-    assert.equal(await check("input","color","::placeholder"),"rgb(185, 192, 207)");
+    assert.equal(await check("input","color","::placeholder"),"rgb(199, 208, 223)");
+    assert.equal(await check(".composer-placeholder","opacity"),"1");
+    assert.equal(await check(".composer-placeholder","color"),"rgb(199, 208, 223)");
     await page.emulateMedia({forcedColors:"active"});
-    assert.equal(await check("body","backgroundImage"),"none");
+    assert.match(await check("html","backgroundColor"), /^rgb\(/);
     await page.emulateMedia({forcedColors:"none"});
     await page.evaluate(() => document.documentElement.dataset.theme = "light");
-    assert.equal(await check("body","backgroundImage"),"none");
+    assert.match(await check("html","backgroundColor"), /^rgb\(/);
     console.log("PASS Linux dark, opaque text and media, menu, forced colors, light");
   } finally {
     if (browser) await browser.close();

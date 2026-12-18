@@ -15,6 +15,9 @@
 !profiles/**
 !tests/
 !tests/component-scoping.sh
+!tests/night-sky-fields.sh
+!tests/night-sky-layout.cjs
+!tests/chat-messages.cjs
 
 !alacritty/
 !alacritty/alacritty.toml
@@ -239,8 +242,11 @@ omarchy/themes/
 !uwsm/
 !uwsm/env.d/
 !uwsm/env.d/90-session-power
+!uwsm/env.d/91-brave-primary-space
 !local/bin/omarchy-session-update
 !local/lib/
+!local/lib/primary-space/
+!local/lib/primary-space/omarchy-theme-set-browser
 !local/lib/omarchy-session/
 !local/lib/omarchy-session/power-path/
 !local/lib/omarchy-session/power-path/omarchy-system
@@ -269,10 +275,8 @@ omarchy/themes/
 !local/share/codex-primary-space/README.md
 !local/share/codex-primary-space/dark.css
 !local/share/codex-primary-space/launch.py
-!local/share/codex-primary-space/primary-space1.jpg
 !local/share/codex-primary-space/test_launch.py
 !local/share/codex-primary-space/test_style.cjs
-!local/share/codex-primary-space/wallpaper-LICENSE
 !local/share/brave-night-sky/
 !local/share/brave-night-sky/backgrounds/
 !local/share/brave-night-sky/lib/
@@ -283,7 +287,10 @@ omarchy/themes/
 !local/share/brave-night-sky/lib/LICENSE
 !local/share/brave-night-sky/lib/darkreader.js
 !local/share/brave-night-sky/contrast.js
+!local/share/brave-night-sky/backdrop.css
+!local/share/brave-night-sky/chat.css
 !local/share/brave-night-sky/discord.css
+!local/share/brave-night-sky/discord.js
 !local/share/brave-night-sky/icon16.png
 !local/share/brave-night-sky/icon32.png
 !local/share/brave-night-sky/icon48.png

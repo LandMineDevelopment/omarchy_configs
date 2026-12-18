@@ -63,19 +63,22 @@
       letter-spacing: normal;
     }
     /* Character-cell dividers and the status strip use Yazi's blue and cyan. */
-    & #app-mount :is([class^="guilds_"],[class^="sidebarList_"],[class^="sidebarRegion_"]) {
-      background-color: #02050aab !important;
+    & #app-mount :is([class^="guilds_"],[class^="sidebarList_"],[class^="sidebarRegion_"],[class^="sidebar_"]) {
+      background-color: transparent !important;
       box-shadow: inset -1px 0 var(--tty-line) !important;
       border-radius: 0 !important;
     }
     & #app-mount :is([class^="membersWrap_"],[class^="nowPlayingColumn_"],[class^="profilePanel_"]) {
-      background-color: #03060bbd !important;
+      background-color: transparent !important;
       box-shadow: inset 1px 0 var(--tty-line) !important;
       border-radius: 0 !important;
     }
+    & #app-mount :is([class^="searchBar_"],[class^="channelTextArea_"]) {
+      --ns-control-edge: var(--ns-field-edge);
+    }
     & #app-mount :is([class^="panels_"],[class^="searchBar_"],[class^="channelTextArea_"]) {
       background-color: #080e18 !important;
-      box-shadow: inset 0 0 0 1px var(--tty-line) !important;
+      box-shadow: inset 0 0 0 1px var(--ns-control-edge, var(--tty-line)) !important;
       border-radius: 3px !important;
     }
     & #app-mount :is([class^="membersGroup_"],[class^="privateChannelsHeaderContainer_"],[class^="name_"][role=heading],[class^="title_"] h1,[class^="title_"] h2) {
@@ -101,7 +104,7 @@
     & #app-mount :is([class^="channelTextArea_"],[class^="searchBar_"]):focus-within {
       box-shadow: inset 0 0 0 1px var(--tty-gold) !important;
     }
-    & #app-mount :is([class^="placeholder_"],[class^="timestamp_"],[class^="searchBar_"] button,input::placeholder) {
+    & #app-mount :is([class^="placeholder_"],[class^="timestamp_"],[class^="searchBar_"] button) {
       color: #b9c8e0 !important;
       opacity: 1 !important;
     }
@@ -126,10 +129,10 @@
       background: var(--tty-gold) !important;
       color: #090d14 !important;
     }
-    & #app-mount [class*="inputWrapper_"] { outline: 1px solid #5474a4; }
+    & #app-mount [class*="inputWrapper_"]:not(:focus-within) { outline: 1px solid var(--ns-field-edge); }
     & #app-mount :is([class*="artwork_"],[class^="background_"] > svg):has(~ form[class*="authBox"]) { visibility: hidden; }
     &:has(form[class*="authBox"]) #app-mount img[class^="artwork_"] { visibility: hidden; }
-    & #app-mount input::placeholder { color: #b9c8e0 !important; opacity: 1 !important; }
+    & #app-mount :is(input,textarea)::placeholder { color: #b9c8e0 !important; opacity: 1 !important; }
     & #app-mount ::selection { background: #ffcc66; color: #090d14; }
   }
 }
@@ -139,9 +142,14 @@
     & [class^="sectionTitle_"], & [class^="friendsTable_"] h2, & [class^="titleWrapper_"] h1 {
       color: #80e6e6 !important;
     }
-    & :is([class^="inputWrapper_"],[class^="addFriendInputWrapper_"]):focus-within {
+    & [class^="inputWrapper_"]:focus-within {
       outline: 1px solid #ffcc66 !important;
       outline-offset: 1px;
+    }
+    /* The textbox has a focus ring already. Avoid a second one on its group. */
+    & [class^="addFriendInputWrapper_"]:focus-within {
+      outline: none !important;
+      box-shadow: inset 0 0 0 1px var(--tty-line) !important;
     }
     & :is(input,textarea,[role=textbox]) { caret-color: #ffcc66 !important; }
   }

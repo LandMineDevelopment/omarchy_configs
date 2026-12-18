@@ -1,5 +1,9 @@
 /* Style surfaces only. Never fade a window, a subtree or a media element. */
 @media screen and (forced-colors: none) {
+  html[data-night-sky] {
+    --ns-field-edge: rgb(255 204 102 / 58%);
+    --ns-field-focus: #ffcc66;
+  }
   html[data-night-sky][data-sky-canvas] {
     background-image: var(--ns-space) !important;
     background-size: auto, var(--ns-size) !important;
@@ -13,17 +17,36 @@
   html[data-night-sky] [data-sky-surface="panel"] { background-color: rgba(4,6,11,.64) !important; }
   html[data-night-sky] [data-sky-ink="dark"] { color: #000 !important; }
   html[data-night-sky] [data-sky-ink="light"] { color: #fff !important; }
-  html[data-night-sky] :is([data-sky-field],[data-sky-button]) {
+  html[data-night-sky] [data-sky-field] {
     --ns-ring: rgb(174 191 218 / 72%);
     --ns-hint: #c1c9d9;
   }
-  html[data-night-sky] :is([data-sky-field$="dark"],[data-sky-button="dark"]) {
+  html[data-night-sky] [data-sky-field$="dark"] {
     --ns-ring: rgb(26 35 48 / 75%);
     --ns-hint: #333b4b;
   }
-  html[data-night-sky] :is([data-sky-field]:not([data-sky-field^="nested"]),[data-sky-button]):not(:disabled,:focus,:user-invalid,[aria-invalid=true],[hidden]) {
-    outline: 1px solid var(--ns-ring) !important;
+  /* Only frame fields. A button can wrap a smaller chip, label or avatar. */
+  html[data-night-sky] [data-sky-field]:not(select) {
+    --ns-ring: var(--ns-field-edge);
+  }
+  html[data-night-sky] [data-sky-field="dark"]:not(select) {
+    --ns-ring: #895a08;
+  }
+  html[data-night-sky] :is(
+      [data-sky-field]:not([data-sky-field^="nested"]),
+      [contenteditable=true]:is([role=textbox],[role=searchbox]):not([data-sky-field],:where(pre *,code *,#app-mount *))
+    ):not(:disabled,:focus,:user-invalid,[aria-invalid=true],[hidden],[readonly],[aria-readonly=true],[aria-disabled=true]) {
+    outline: 1px solid var(--ns-ring, var(--ns-field-edge)) !important;
     outline-offset: -1px !important;
+  }
+  /* Use the enclosing frame when the text input sits inside a styled control. */
+  html[data-night-sky] :is(label,div,span,form,[role=search]):not(:focus-within):has(
+      > [data-sky-field^="nested"]:not(select,:disabled,:user-invalid,[hidden],[readonly],[aria-readonly=true],[aria-disabled=true],[aria-invalid=true])
+    ) {
+    outline: 1px solid var(--ns-field-edge) !important;
+    outline-offset: -1px !important;
+    &:has(> [data-sky-field="nested-dark"]) { outline-color: #895a08 !important; }
+    &:is(label:has(> span)) { outline-offset: 3px !important; }
   }
   html[data-night-sky] [data-sky-field]::placeholder {
     /* Floating labels often hide a second hint until the field is focused. */
@@ -63,11 +86,8 @@
     background-color: rgb(4 9 20 / 89%) !important;
     border-radius: 10px;
   }
-  html[data-sky-youtube][data-night-sky] :is(yt-searchbox,#search-form,.ytSearchboxComponentInputBox) input[data-sky-field]:not(:focus) {
-    outline: none !important;
-  }
-  html[data-night-sky] :where(input,textarea,select,button,a[href],[role=button],[role=textbox],[contenteditable=true]):focus-visible {
-    outline: 2px solid #ffce70 !important;
+  html[data-night-sky] :where(input,textarea,select,button,a[href],[role=button],[role=textbox],[role=searchbox],[contenteditable=true]):focus-visible {
+    outline: 2px solid var(--ns-field-focus) !important;
     outline-offset: 2px !important;
     box-shadow: 0 0 0 2px #12131a !important;
   }
@@ -78,7 +98,7 @@
     box-shadow: none !important;
   }
   html[data-night-sky] label:has(> input[data-sky-field^="nested"]:focus-visible) {
-    outline: 2px solid #ffce70 !important;
+    outline: 2px solid var(--ns-field-focus) !important;
     outline-offset: 6px !important;
   }
 
@@ -86,7 +106,7 @@
      backdrop, not video geometry, subtitles, overlays or player controls. */
   html[data-night-sky][data-sky-youtube]:not(:fullscreen):not(:has(:fullscreen))
       ytd-watch-flexy:not([fullscreen]) #movie_player:not(.ytp-fullscreen) {
-    background: var(--ns-stage) center / auto no-repeat fixed #000 !important;
+    background: var(--ns-space) center / auto no-repeat fixed #000 !important;
     background-size: auto, var(--ns-size) !important;
     background-position: center, var(--ns-pos) !important;
     background-attachment: fixed !important;
@@ -100,11 +120,6 @@
     border-radius: 3px;
   }
 
-  html[data-sky-site="monkeytype.com"] #wordsWrapper {
-    --sub-color: #adb5c7 !important;
-    background-color: rgba(0,0,0,.8) !important;
-    box-shadow: 0 0 0 8px rgba(0,0,0,.8) !important;
-  }
   html[data-sky-site="workspace.google.com"] :is(.TemplateJumplinks_link span, .TemplateHeader_headerNavGroupButton) {
     color: #f2f4f9 !important;
   }
@@ -116,9 +131,29 @@
   html[data-sky-site="mail.google.com"] :is(header,#gb) [role=search] {
     background-color: #111722 !important;
     color: #f6f8ff !important;
-    box-shadow: 0 0 0 1px #5d6b83 !important;
+    box-shadow: none !important;
   }
-  html[data-sky-site="mail.google.com"] :is(header,#gb) input:not(:focus) { outline: none !important; }
+  /* Search icons and input share a single rounded frame on these sites. */
+  html[data-night-sky][data-sky-youtube] :is(
+    yt-searchbox .ytSearchboxComponentInputContainer,
+    yt-searchbox:not(:has(.ytSearchboxComponentInputContainer)),
+    #container.ytd-searchbox:not(yt-searchbox *)
+  ),
+  html[data-night-sky][data-sky-site="mail.google.com"] :is(header,#gb) [role=search] {
+    &:has(:is(input,textarea):not(:disabled,[type=hidden],[type=file],[hidden],[readonly],[aria-readonly=true],[aria-disabled=true],:user-invalid,[aria-invalid=true])) {
+      &:is(yt-searchbox, .ytSearchboxComponentInputContainer) { border-radius: 40px; }
+      outline: 1px solid var(--ns-field-edge) !important;
+      outline-offset: -1px !important;
+      &:has(:is(input,textarea):focus-visible) {
+        outline: 2px solid var(--ns-field-focus) !important;
+        outline-offset: 0 !important;
+      }
+      & :is(input,textarea):not(:user-invalid,[aria-invalid=true]), & :has(> [data-sky-field^="nested"]) {
+        outline: none !important;
+      }
+      & :is(input,textarea):focus-visible { box-shadow: none !important; }
+    }
+  }
   html[data-sky-site="mail.google.com"] :is(header,#gb) input { color:#f6f8ff !important; }
   html[data-sky-site="mail.google.com"] [role=button].T-I-KE { color: #f4f6ff !important; }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Only an explicitly requested, pinned, clean personal theme may supply Lua.
 set -euo pipefail
-revision=96fd08f9623f6660ca1b62353ff81c57941995fe
+revision=fada74e7538a108ada61313efcc15f11dfacbad2
 url=https://github.com/LandMineDevelopment/primary-space.git
 source_dir="$HOME/.local/share/themes/primary-space"
 link="$HOME/.config/omarchy/themes/primary-space"
@@ -33,6 +33,11 @@ if [[ -d "$source_dir/.git" ]]; then
   changes=$(git -C "$source_dir" status --porcelain --untracked-files=all --ignored)
   [[ -z "$changes" ]] || fail 'Theme has local changes. Review them independently first.'
   [[ -f "$source_dir/backgrounds/$wallpaper" ]] || fail 'Missing background.'
+  night_sky="$(dirname -- "${BASH_SOURCE[0]}")/../local/share/brave-night-sky"
+  for sheet in backdrop.css chat.css; do
+    cmp -s "$source_dir/$sheet" "$night_sky/$sheet" ||
+      fail "Night Sky $sheet differs from the pinned Primary Space theme. Update both together."
+  done
 fi
 
 if (($# == 0)); then
@@ -42,5 +47,7 @@ fi
 command -v omarchy >/dev/null || fail 'Run this in an Omarchy session.'
 mkdir -p -- "$(dirname "$link")"
 [[ -L "$link" ]] || ln -sT -- "$source_dir" "$link"
+# A restore can precede the first UWSM login with the optional H6 theme.
+source "$(dirname -- "${BASH_SOURCE[0]}")/../uwsm/env.d/91-brave-primary-space"
 omarchy theme set primary-space
 omarchy theme bg set "$HOME/.local/state/omarchy/current/theme/backgrounds/$wallpaper"

@@ -39,12 +39,26 @@ def inspect_archive(path):
 
 
 class LauncherTest(unittest.TestCase):
+    def test_chat_follows_active_primary_space(self):
+        base = launch.THEME.read_bytes()
+        with tempfile.TemporaryDirectory() as root, patch.object(launch, 'CURRENT', Path(root)):
+            name = Path(root) / 'theme.name'
+            chat = Path(root) / 'theme/chat.css'
+            chat.parent.mkdir()
+            name.write_text('primary-space\n')
+            self.assertEqual(launch.stylesheet(), base)
+            chat.write_bytes(b'/* shared chat */')
+            self.assertEqual(launch.stylesheet(), base + b'\n' + chat.read_bytes())
+            name.write_text('another-theme\n')
+            self.assertEqual(launch.stylesheet(), base)
+
     def test_package_and_refresh(self):
         with tempfile.TemporaryDirectory(dir=launch.HERE) as root:
             package = Path(root) / 'installed'
             subprocess.run(['cp', '-a', '--reflink=auto', launch.APP, package], check=True)
             with patch.object(launch, 'APP', package), patch.object(launch, 'CACHE', Path(root) / 'cache'):
                 source = inspect_archive(package / launch.RESOURCE)
+                native = inspect_archive(package / launch.WINDOWS)
                 app, command = launch.build()
                 self.assertEqual(app, launch.build()[0])
                 self.assertIn(b'"$@"', command)
@@ -55,12 +69,33 @@ class LauncherTest(unittest.TestCase):
                 changed = [k for k in source if source[k] != result[k]]
                 self.assertEqual(len(changed), 1)
                 self.assertRegex(changed[0], r'^/webview/assets/async/[\w-]+\.css$')
-                (package / launch.RESOURCE).touch()
+                windows = inspect_archive(app / launch.WINDOWS)
+                self.assertEqual(native.keys(), windows.keys())
+                changed = [k for k in native if native[k] != windows[k]]
+                self.assertEqual(len(changed), 1)
+                self.assertRegex(changed[0], r'^/\.vite/build/early-bootstrap-[\w-]+\.js$')
+                (package / launch.WINDOWS).touch()
                 newer, _ = launch.build()
                 self.assertNotEqual(newer,app)
                 self.assertFalse(app.exists())
                 self.assertEqual(inspect_archive(package / launch.RESOURCE), source)
                 self.assertEqual(inspect_archive(newer / launch.RESOURCE), result)
+                self.assertEqual(inspect_archive(package / launch.WINDOWS), native)
+                self.assertEqual(inspect_archive(newer / launch.WINDOWS), windows)
+
+    def test_transparency_scoped_to_main_and_detached(self):
+        color = (b'function bg({platform:p,appearance:a,opaqueWindowSurfaceEnabled:r,'
+                 b'prefersDarkColors:n}){return r?{backgroundColor:n?"black":"white"}:{}}')
+        overlay = b'{titleBarStyle:"hidden",titleBarOverlay:chrome(i)}'
+        options = (b'function options(o,t){switch(t){case"primary":if("win32"===o||"linux"===o)return'
+                   + overlay + b';case"detached":return' + overlay + b';case"secondary":return{}}}')
+        themed = launch.transparent_windows(color + options)
+        self.assertEqual(themed.count(b'transparent:"linux"===o,'), 2)
+        self.assertIn(b'if("linux"===p&&("primary"===a||"detached"===a))return{backgroundColor:"#00000000"', themed)
+        self.assertTrue(themed.endswith(b'case"secondary":return{}}}'))
+        for changed in (color + color + options, color + options.replace(b'detached', b'popup'), options):
+            with self.assertRaises(ValueError):
+                launch.transparent_windows(changed)
 
     def test_unrecognized_package_fallback(self):
         with patch.object(launch, 'STOCK', launch.THEME), patch.object(launch.os, 'execv') as execute, \

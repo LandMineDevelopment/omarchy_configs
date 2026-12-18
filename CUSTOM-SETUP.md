@@ -52,6 +52,29 @@ save and graceful Brave exit first. Explicit command options pass through.
 Check with `~/.local/bin/omarchy-session-update --dry-run`. Do not issue a
 real power action for verification.
 
+## Brave toolbar
+
+Use the device color scheme and enable Ultra dark in Brave's Appearance
+settings. Follow the [Primary Space installation notes](https://github.com/LandMineDevelopment/primary-space#brave)
+to load H6 from `~/.local/share/brave-primary-space`. The optional theme uses
+Brave's own tab clipping so the thin gold line stays continuous at any width.
+The restore leaves browser profiles and machine policies alone.
+
+Omarchy's managed `BrowserThemeColor` blocks H6 and gives even black a gray
+active tab. On a personal installation the administrator can remove that one
+key from `/etc/brave/policies/managed/color.json`, keeping
+`{"BrowserColorScheme":"device"}`, and refresh policies in `brave://policy`.
+Check the policy again if a system migration or a theme change resets H6.
+
+With the optional `night-sky` component, the next UWSM login and
+`./configctl theme --apply` recognize a locally loaded H6. A user command
+skips the redundant browser retint only when Primary Space matches that
+theme, Brave has the device-only policy and the other installed browsers
+already have the expected black policy. Other calls go to the packaged
+command. No privileged hook runs. To opt out, reset the theme in Brave and
+move the local `brave-primary-space` directory aside. Run
+`omarchy theme set t3code` for a T3-only refresh.
+
 ## Brave experimental transparency
 
 The `brave-transparency` component archives the active extension 0.2.54 source,
@@ -78,7 +101,48 @@ they are not the installed runtime. The old Brave workaround rollback hook is ar
 as `brave-wayland-autofix.reference`, not installed as an update hook, because its
 unconditional launcher deletion can erase another custom browser launcher.
 
+## Shared wallpaper treatment
+
+Primary Space sets the Hyprland blur after Omarchy loads the bar and dock.
+The common rule in `hypr/looknfeel.lua` keeps whole-window opacity at 100%
+in every focus state. Ghostty, T3, Codex Desktop and Grok Bot use 45% black
+over the real desktop wallpaper. Ghostty requests blur in the theme file.
+
+Brave and Discord use Night Sky's first wallpaper with the same 45% default
+dimming. The extension scales its blur with browser zoom. On Wayland, both
+tiles can report the same origin. The personal theme writes a local
+`tiles.json` in the unpacked extension directory when visible rectangles
+change. Only geometry and focus and app-type flags are recorded. The worker
+reads the file locally. It is outside the web-accessible resources. Do not
+track or restore it. Without a matching rectangle, the image centers in
+the pane. Custom wallpaper or dimming selections can differ from the desktop.
+
+When updating the reviewed theme pin, copy both `backdrop.css` and `chat.css`
+unchanged into `local/share/brave-night-sky/`. The extension must bundle its
+own assets. `./configctl theme` checks both files against the pinned checkout.
+Reload Hyprland after installing Night Sky if the theme was already active.
+
 ## Night Sky, Discord, Codex and Grok Bot
+
+For all three chats on a new Omarchy desktop, finish the core restore and
+the Hyprland step in [README.md](README.md#finish-an-omarchy-move). Include
+the optional Night Sky component before applying the theme.
+
+```sh
+./bootstrap.sh --profile omarchy --component desktop --component codex-theme --component grok-theme --component night-sky
+./configctl theme --apply
+```
+
+Use dark mode in the desktop apps. The launchers include the active Primary
+Space `chat.css` on startup. It matches T3's pale gold sent text and white
+replies without adding another tint. Code, menus and the composer retain
+their own surfaces. The two launchers still work without the theme.
+
+In Discord, Night Sky compares the rendered account avatar with message
+avatars locally and applies the same tint to grouped messages in Cozy view.
+It stores no identifiers and reads no message text. When the author can't
+be identified, including shared default avatars or a missing group header,
+the text stays white. Compact view can omit avatars.
 
 The optional `night-sky` component captures the separate browser wallpaper
 extension with Discord styles and a licensed Dark Reader build. Review
@@ -87,10 +151,23 @@ with `./bootstrap.sh --component night-sky` and use the browser's Load
 unpacked action on `~/.local/share/brave-night-sky`. Use one browser styling
 extension at a time. No browser profile or site exceptions are copied.
 Night Sky supplies a fixed backdrop without loading a compositor plugin.
+On enabled pages, editable fields get a thin gold outline and brighter
+keyboard focus. Search controls with a shared frame use one outline.
+Night Sky adjusts button text contrast without drawing boxes around
+chips, menu labels or avatars. The gold keyboard focus ring follows the
+site's corners, with an 8px default for unstyled buttons.
+On Monkeytype, the page and typing area show the wallpaper directly.
+Night Sky brightens untyped letters and preserves the site’s typing feedback.
+Brave's native address bar is outside the page. After updating these styles,
+reload Night Sky in Brave's extensions manager and refresh pages when ready.
+Run `bash tests/night-sky-fields.sh` for the styles in a temporary profile
+and `node --test tests/night-sky-layout.cjs` for tile placement and zoom.
+Run `NODE_PATH=/usr/lib/node_modules/@playwright/cli/node_modules node --test tests/chat-messages.cjs`
+to check all three chat styles with local sample messages in Chromium.
 
 The Omarchy `codex-theme` and `grok-theme` components install launchers and
-source. The matching packages must be installed. Codex uses a bundled fixed
-backdrop. Grok Bot uses transparent main windows. Hyprland keeps the foreground
+source. The matching packages must be installed. Both use transparent
+main windows. Hyprland keeps the foreground
 opaque for readability. Launch from the menu after quitting the previous
 instance. Both launchers work on disposable private copies, preserve the
 installed package, and fall back to stock on unsupported versions.
@@ -115,6 +192,9 @@ The full restore excludes the override. The default protocol shim opens
 launcher reads `~/.local/share/t3code/T3-Code.AppImage` and prepares a separate
 cache with a translucent main window. The app's own updater keeps the original
 target. Use `~/.local/bin/t3code-nightly --stock` to bypass the patch.
+Select the Omarchy theme in T3 Code. Primary Space supplies the palette and
+chat styles. The shared Hyprland rule lets the wallpaper blur behind the
+translucent background while keeping the foreground opaque.
 See [the launcher's notes](local/share/t3code-transparency/README.md).
 No T3 process is restarted by bootstrap.
 

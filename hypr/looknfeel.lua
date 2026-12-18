@@ -49,21 +49,10 @@
 --   },
 -- })
 
--- Keep T3 text opaque; the local launcher supplies background transparency.
-o.window("com\\.t3tools\\.T3Code", {
-  opacity = "1 override 1 override 1 override",
-})
-
--- The media-aware shader owns Brave background transparency in every focus state.
--- Keep text and media at full opacity instead of fading the whole inactive pane.
-o.window("^brave-browser$", {
-  opacity = "1 override 1 override 1 override",
-})
-
--- Keep glyphs and media solid. Only the app backgrounds supply alpha.
--- Codex uses the chatgpt class. Discord launches as an Omarchy web app.
-o.window("^(grok-bot|chatgpt|(chrome|brave)-discord\\.com__.*)$", {
-  no_blur = true,
+-- These apps shade the background themselves. Keep the same blur and
+-- solid text in both tiles, regardless of which one has keyboard focus.
+o.window("^(com[.]mitchellh[.]ghostty|com[.]t3tools[.]T3Code|grok-bot|chatgpt|brave-browser|(chrome|brave)-discord[.]com__.*)$", {
+  no_blur = false,
   opacity = "1 override 1 override 1 override",
 })
 

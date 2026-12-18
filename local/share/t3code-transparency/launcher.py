@@ -80,7 +80,8 @@ def patch_main(source: str) -> str:
     if source.count(restart) != 1:
         raise ValueError('T3 AppImage restart call changed; patch needs review')
     return source.replace(restart, '''if (options.isForceRunAfter)
-        require("./local-transparency.cjs").restartAfterUpdate(destination, env);''')
+        require("./local-transparency.cjs").restartAfterUpdate(
+            destination, env, () => this.spawnLog(destination, [], env));''')
 
 
 def patch_archive(path: Path):
@@ -190,6 +191,9 @@ def main() -> int:
         print(prepare())
         return 0
     env = clean_environment()
+    # Even a stock launch can regenerate the desktop entry. Keep it pointing
+    # to the launcher so a later compatible release can regain transparency.
+    env['T3CODE_DESKTOP_LAUNCHER_PATH'] = str(LAUNCHER)
     if args == ['--stock']:
         os.execve(str(SOURCE), [str(SOURCE)], env)
     try:
@@ -197,8 +201,7 @@ def main() -> int:
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         print(f'[local-transparency] {error}; opening official T3 Code.', file=sys.stderr)
         os.execve(str(SOURCE), [str(SOURCE), *args], env)
-    env.update(APPIMAGE=str(SOURCE), APPDIR=str(appdir),
-               T3CODE_DESKTOP_LAUNCHER_PATH=str(LAUNCHER))
+    env.update(APPIMAGE=str(SOURCE), APPDIR=str(appdir))
     os.execve(str(appdir / 'AppRun'), [str(appdir / 'AppRun'), *args], env)
     return 0
 

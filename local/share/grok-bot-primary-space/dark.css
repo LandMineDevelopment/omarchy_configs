@@ -1,10 +1,12 @@
 /* One dimming layer under the entire UI. No opacity on text or ancestors. */
 :root[data-theme="cursor-dark"]:not([data-sand-spotlight]) {
-  background-color: rgb(0 0 0 / 72%) !important;
+  background-color: rgb(0 0 0 / 45%) !important;
 }
 
 :root[data-theme="cursor-dark"],
 .sand-shell[data-theme="cursor-dark"] {
+  --cursor-placeholder-opacity: 1 !important;
+  --cursor-input-placeholder-foreground: #c7d0df !important;
   --sand-bg-pane: transparent !important;
   --sand-bg-chrome: transparent !important;
   --sand-bg-sidebar: transparent !important;
@@ -37,7 +39,8 @@
   --sand-border-secondary-translucent: #383f4d !important;
 }
 
-:root[data-theme="cursor-dark"] :is(input, textarea):not(:disabled, :focus)::placeholder {
-  color: #acb4c5 !important;
+:root[data-theme="cursor-dark"] .ProseMirror p.is-editor-empty:first-child::before,
+:root[data-theme="cursor-dark"] :is(input, textarea):not(:disabled)::placeholder {
+  color: #c7d0df !important;
   opacity: 1 !important;
 }

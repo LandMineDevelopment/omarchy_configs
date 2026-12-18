@@ -1,0 +1,50 @@
+/* Match the messageForeground and text colors in t3code.json. Each host
+   keeps its layout and its own code, links, composer and popup surfaces. */
+@media screen and (forced-colors: none) {
+  :root {
+    --primary-space-sent: #ffe6a3;
+    --primary-space-reply: #fff;
+  }
+
+  /* Codex uses different rules for the wrapper and nested Markdown.
+     Other participants in a shared thread keep the reply color. */
+  :root[data-codex-window-type="electron"][data-theme="dark"]
+      [data-thread-find-target="conversation"] {
+    & [data-user-message-bubble] {
+      --color-background-user-message: transparent !important;
+      --color-text-user-message: var(--primary-space-sent) !important;
+      color: var(--color-text-user-message) !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    & [data-user-message-bubble][class*="otherUserMessage-"] {
+      --color-text-user-message: var(--primary-space-reply) !important;
+    }
+    & [data-markdown-text-style="assistant-message"]:not([data-markdown-text-tone]) {
+      color: var(--primary-space-reply) !important;
+    }
+  }
+
+  /* Grok Bot adds a gradient and an inset edge over the bubble fill. */
+  :root[data-theme="cursor-dark"] .sand-message[role="article"] {
+    &:is([data-role="user"], [data-role="assistant"]) {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    &[data-role="user"] {
+      --sand-transcript-bubble-user-text: var(--primary-space-sent) !important;
+      color: var(--sand-transcript-bubble-user-text) !important;
+    }
+    &[data-role="assistant"] { color: var(--primary-space-reply) !important; }
+  }
+
+  /* Night Sky marks only confirmed sent messages. Leave row-level mentions,
+     unread marks, hover actions and failed or pending delivery cues intact. */
+  html[data-night-sky="discord"] #app-mount [data-list-id="chat-messages"]
+      [id^="message-content-"]:not([class*="isFailed_"], [class*="isSending_"]) {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--primary-space-reply) !important;
+    &[data-sky-sent] { color: var(--primary-space-sent) !important; }
+  }
+}
