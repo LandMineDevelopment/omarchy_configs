@@ -21,6 +21,18 @@
     backdrop-filter: var(--primary-space-filter);
   }
 
+  /* Let the wallpaper show through even before the first surface scan.
+     Keep Monkeytype's own caret, typed letters and mistake colors. */
+  html[data-night-sky][data-sky-canvas][data-sky-site="monkeytype.com"] {
+    & body, & #app, & #wordsWrapper {
+      background-color: transparent !important;
+    }
+    & #wordsWrapper {
+      --sub-color: #adb5c7 !important;
+      text-shadow: 0 1px 3px #000;
+    }
+  }
+
   /* Theatre mode has its own wallpaper. Leave the video and controls above it. */
   html[data-night-sky][data-sky-youtube]:not(:fullscreen):not(:has(:fullscreen))
       ytd-watch-flexy:not([fullscreen]) #movie_player:not(.ytp-fullscreen) {

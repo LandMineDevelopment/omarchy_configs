@@ -12,6 +12,12 @@ cat >"$tmp/fields.html" <<'HTML'
 <style>
   input,textarea,div,button,label { outline:none }
   [aria-invalid=true] { outline: 1px solid red }
+  body, #app { background: #323437 }
+  #wordsWrapper { --sub-color: #646669 }
+  letter { color: var(--sub-color) }
+  letter.correct { color: #d1d0c5 }
+  letter.incorrect { color: #ca4754 }
+  #caret { background: #e2b714 }
   #actions { background: #282828 }
   #actions > * { display: inline-block; width: 96px; height: 36px; border: 0; background: transparent; color: #555 }
   #chip span { display: block; background: #333; border-radius: 8px }
@@ -21,6 +27,10 @@ cat >"$tmp/fields.html" <<'HTML'
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="backdrop.css">
 <link rel="stylesheet" href="discord.css">
+<div id="app"><div id="wordsWrapper"><div id="words">
+  <letter class="correct" id="typed">a</letter><letter class="incorrect" id="errorLetter">b</letter>
+  <letter id="pending">c</letter><div id="caret"></div>
+</div></div></div>
 <input id="plain" data-sky-field="light"><textarea id="notes" data-sky-field="dark"></textarea>
 <input id="readonly" data-sky-field="light" readonly><input id="disabled" data-sky-field="light" disabled>
 <input id="error" data-sky-field="light" aria-invalid="true">
@@ -52,6 +62,22 @@ cat >"$tmp/fields.html" <<'HTML'
     root.style.removeProperty('--ns-radius');
     delete root.dataset.skyCanvas;
     check(filter() === 'none', 'no canvas');
+    root.dataset.skyCanvas = '';
+    const gray = 'rgb(50, 52, 55)';
+    check(style('app').backgroundColor === gray, 'other sites keep their canvas');
+    root.dataset.skySite = 'monkeytype.com';
+    const clear = 'rgba(0, 0, 0, 0)';
+    check(getComputedStyle(document.body).backgroundColor === clear, 'Monkeytype page');
+    for (const id of ['app','wordsWrapper','words']) {
+      check(style(id).backgroundColor === clear && style(id).boxShadow === 'none', 'floating ' + id);
+    }
+    check(style('pending').color === 'rgb(173, 181, 199)', 'untyped contrast');
+    check(style('typed').color === 'rgb(209, 208, 197)', 'correct letter');
+    check(style('errorLetter').color === 'rgb(202, 71, 84)', 'incorrect letter');
+    check(style('caret').backgroundColor === 'rgb(226, 183, 20)', 'caret');
+    delete root.dataset.skyCanvas;
+    check(style('app').backgroundColor === gray && style('pending').color === 'rgb(100, 102, 105)', 'without wallpaper');
+    delete root.dataset.skySite;
     root.dataset.skyCanvas = '';
     const gold = 'rgba(255, 204, 102, 0.58)';
     check(style('plain').outlineColor === gold && style('plain').outlineWidth === '1px', 'plain field');

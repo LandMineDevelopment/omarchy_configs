@@ -120,11 +120,6 @@
     border-radius: 3px;
   }
 
-  html[data-sky-site="monkeytype.com"] #wordsWrapper {
-    --sub-color: #adb5c7 !important;
-    background-color: rgba(0,0,0,.8) !important;
-    box-shadow: 0 0 0 8px rgba(0,0,0,.8) !important;
-  }
   html[data-sky-site="workspace.google.com"] :is(.TemplateJumplinks_link span, .TemplateHeader_headerNavGroupButton) {
     color: #f2f4f9 !important;
   }
