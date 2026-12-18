@@ -153,6 +153,9 @@ extension at a time. No browser profile or site exceptions are copied.
 Night Sky supplies a fixed backdrop without loading a compositor plugin.
 On enabled pages, editable fields get a thin gold outline and brighter
 keyboard focus. Search controls with a shared frame use one outline.
+Night Sky adjusts button text contrast without drawing boxes around
+chips, menu labels or avatars. The gold keyboard focus ring follows the
+site's corners, with an 8px default for unstyled buttons.
 Brave's native address bar is outside the page. After updating these styles,
 reload Night Sky in Brave's extensions manager and refresh pages when ready.
 Run `bash tests/night-sky-fields.sh` for the styles in a temporary profile

@@ -90,13 +90,6 @@ function createSkyContrast(queue) {
           (parseFloat(label.borderTopWidth)>0 || wrapper.matches('label:has(span)'));
         updates.push([el,'skyField',framed ? 'nested-'+target : target]);
       }
-      if (button && !el.dataset.skyButton && parseFloat(s.borderTopWidth) === 0 && s.boxShadow === 'none' && s.backgroundImage === 'none') {
-        const rect = el.getBoundingClientRect();
-        if (rect.height>=26 && rect.width>=54 && rect.width<440 && rect.height<100 && el.parentElement) {
-          const base = paint(el.parentElement,cache);
-          if (base && Math.abs(light(base)-l+.05)<.035) updates.push([el,'skyButton',target]);
-        }
-      }
     }
     for (const update of updates) set(...update);
   }
@@ -106,7 +99,6 @@ function createSkyContrast(queue) {
     for (const el of changed) {
       delete el.dataset.skyInk;
       delete el.dataset.skyField;
-      delete el.dataset.skyButton;
     }
     changed.clear();
   }

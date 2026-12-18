@@ -17,15 +17,15 @@
   html[data-night-sky] [data-sky-surface="panel"] { background-color: rgba(4,6,11,.64) !important; }
   html[data-night-sky] [data-sky-ink="dark"] { color: #000 !important; }
   html[data-night-sky] [data-sky-ink="light"] { color: #fff !important; }
-  html[data-night-sky] :is([data-sky-field],[data-sky-button]) {
+  html[data-night-sky] [data-sky-field] {
     --ns-ring: rgb(174 191 218 / 72%);
     --ns-hint: #c1c9d9;
   }
-  html[data-night-sky] :is([data-sky-field$="dark"],[data-sky-button="dark"]) {
+  html[data-night-sky] [data-sky-field$="dark"] {
     --ns-ring: rgb(26 35 48 / 75%);
     --ns-hint: #333b4b;
   }
-  /* Only editable fields get the gold edge. Keep ordinary buttons neutral. */
+  /* Only frame fields. A button can wrap a smaller chip, label or avatar. */
   html[data-night-sky] [data-sky-field]:not(select) {
     --ns-ring: var(--ns-field-edge);
   }
@@ -34,7 +34,6 @@
   }
   html[data-night-sky] :is(
       [data-sky-field]:not([data-sky-field^="nested"]),
-      [data-sky-button],
       [contenteditable=true]:is([role=textbox],[role=searchbox]):not([data-sky-field],:where(pre *,code *,#app-mount *))
     ):not(:disabled,:focus,:user-invalid,[aria-invalid=true],[hidden],[readonly],[aria-readonly=true],[aria-disabled=true]) {
     outline: 1px solid var(--ns-ring, var(--ns-field-edge)) !important;
@@ -154,8 +153,7 @@
         outline: 2px solid var(--ns-field-focus) !important;
         outline-offset: 0 !important;
       }
-      & :is(input,textarea):not(:user-invalid,[aria-invalid=true]), & :has(> [data-sky-field^="nested"]),
-      & [data-sky-button]:not(:focus-visible,:user-invalid,[aria-invalid=true]) {
+      & :is(input,textarea):not(:user-invalid,[aria-invalid=true]), & :has(> [data-sky-field^="nested"]) {
         outline: none !important;
       }
       & :is(input,textarea):focus-visible { box-shadow: none !important; }

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Night Sky \u00b7 Primary Space",
   "description": "A fixed Omarchy backdrop with clear video and readable controls. Toggle it for any site from the toolbar.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "permissions": [
     "storage",
     "activeTab"

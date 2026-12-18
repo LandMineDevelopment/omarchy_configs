@@ -5,6 +5,12 @@
     --primary-space-filter: blur(var(--ns-radius, 4.2px)) saturate(1.31) brightness(.6);
   }
 
+  /* Round the gold focus ring on unstyled button wrappers. Zero specificity
+     lets the site's own corners win, including pills and circular controls. */
+  :where(html[data-night-sky] :is(button, [role=button], input[type=button], input[type=submit]):focus-visible) {
+    border-radius: 8px;
+  }
+
   /* Night Sky marks only pages that allow its canvas, including Discord. */
   html[data-night-sky][data-sky-canvas]::before {
     content: "";

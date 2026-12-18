@@ -4,28 +4,41 @@ set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-cp "$repo"/local/share/brave-night-sky/{page,backdrop,discord}.css "$tmp/"
+sky="$repo/local/share/brave-night-sky"
+cp "$sky"/{page,backdrop,discord}.css "$sky/contrast.js" "$tmp/"
 cat >"$tmp/fields.html" <<'HTML'
 <!doctype html>
 <html data-night-sky="dark" data-sky-youtube data-sky-canvas>
 <style>
   input,textarea,div,button,label { outline:none }
   [aria-invalid=true] { outline: 1px solid red }
+  #actions { background: #282828 }
+  #actions > * { display: inline-block; width: 96px; height: 36px; border: 0; background: transparent; color: #555 }
+  #chip span { display: block; background: #333; border-radius: 8px }
+  #avatar img { border-radius: 50% }
+  #custom { outline: 1px dashed cyan; border-radius: 22px }
 </style>
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="backdrop.css">
 <link rel="stylesheet" href="discord.css">
 <input id="plain" data-sky-field="light"><textarea id="notes" data-sky-field="dark"></textarea>
 <input id="readonly" data-sky-field="light" readonly><input id="disabled" data-sky-field="light" disabled>
-<input id="error" data-sky-field="light" aria-invalid="true"><button id="button" data-sky-button="light">Go</button>
+<input id="error" data-sky-field="light" aria-invalid="true">
+<section id="actions">
+  <div id="chip" role="button" tabindex="0"><span>Gaming</span></div>
+  <button id="avatar" aria-label="Account"><img width="32" height="32" alt=""></button>
+  <button id="button">Download</button>
+  <input id="custom" type="submit" value="Save">
+</section>
 <label id="label"><span>Title</span><input id="nested" data-sky-field="nested-light"></label>
 <yt-searchbox id="host"><input type="file" hidden><div id="search" class="ytSearchboxComponentInputContainer">
   <div class="ytSearchboxComponentInputBox"><form><textarea id="q" data-sky-field="light"></textarea></form></div>
-  <button id="go" data-sky-button="light">Search</button>
+  <button id="go">Search</button>
 </div></yt-searchbox>
 <yt-searchbox id="alternate"><input id="alt-q" type="text" data-sky-field="light"></yt-searchbox>
 <yt-searchbox id="empty"><input type="file"></yt-searchbox>
 <div id="app-mount"><aside class="sidebarList_test" id="sidebar"></aside><div class="searchBar_test" id="discord"><input></div></div>
+<script src="contrast.js"></script>
 <script>
   const element = id => document.getElementById(id);
   const style = id => getComputedStyle(element(id));
@@ -43,7 +56,27 @@ cat >"$tmp/fields.html" <<'HTML'
     const gold = 'rgba(255, 204, 102, 0.58)';
     check(style('plain').outlineColor === gold && style('plain').outlineWidth === '1px', 'plain field');
     check(style('notes').outlineColor === 'rgb(137, 90, 8)', 'amber on light backgrounds');
-    check(style('button').outlineColor !== gold, 'button');
+    // Deliver visible controls synchronously before --dump-dom snapshots the page.
+    window.IntersectionObserver = class {
+      constructor(callback) { this.callback = callback; }
+      observe(target) { this.callback([{target, isIntersecting: true}]); }
+      disconnect() {}
+    };
+    const contrast = createSkyContrast(() => {});
+    contrast.scan(element('actions'));
+    contrast.check();
+    for (const id of ['chip','avatar','button']) check(style(id).outlineStyle === 'none', id + ' outline');
+    check(style('custom').outlineStyle === 'dashed', 'site outline');
+    check(style('button').color === 'rgb(255, 255, 255)', 'button contrast');
+    element('chip').focus();
+    check(style('chip').outlineColor === 'rgb(255, 204, 102)' && style('chip').outlineWidth === '2px', 'chip focus');
+    check(style('chip').borderRadius === '8px', 'rounded focus on a flat wrapper');
+    element('button').focus();
+    check(style('chip').outlineStyle === 'none' && style('button').outlineWidth === '2px', 'button focus');
+    element('custom').focus();
+    check(style('custom').borderRadius === '22px', 'site focus shape');
+    contrast.stop();
+    check(style('button').color === 'rgb(85, 85, 85)', 'restore button contrast');
     check(style('error').outlineColor === 'rgb(255, 0, 0)', 'invalid field');
     for (const id of ['readonly','disabled','nested','host','q','go','alt-q','empty']) check(style(id).outlineStyle === 'none', id);
     check(style('alternate').outlineColor === gold, 'alternate YouTube search');
