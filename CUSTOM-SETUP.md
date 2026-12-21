@@ -20,6 +20,25 @@ Codex must already be signed in on the destination. No account files are transfe
 The optional Owe theme-set hook refreshes an existing daemon through its local socket;
 it does nothing when the daemon is absent.
 
+## Dictation volume
+
+The optional `dictation` component uses WirePlumber's `wpexec` to lower
+playback while the `superwhisper-capture` stream exists. It leaves the app
+sliders and device volume alone, so a browser tab can close during recording
+without saving the lower level. Use Superwhisper's Keep Playing setting to
+avoid a second volume adjustment.
+
+```sh
+./bootstrap.sh --profile omarchy --component dictation
+superwhisper audio set defaultPlaybackBehavior '"keepPlaying"'
+systemctl --user daemon-reload
+systemctl --user enable --now superwhisper-duck.service
+```
+
+To return to Superwhisper's built-in ducking, disable the helper with
+`systemctl --user disable --now superwhisper-duck.service` and run
+`superwhisper audio set defaultPlaybackBehavior '"duck"'`.
+
 ## Workspace sessions and safe logout
 
 The `sessions` component includes the locally modified GPL-licensed

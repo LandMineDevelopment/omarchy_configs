@@ -15,6 +15,7 @@
 !profiles/**
 !tests/
 !tests/component-scoping.sh
+!tests/superwhisper-duck.sh
 
 !alacritty/
 !alacritty/alacritty.toml
@@ -89,6 +90,7 @@ omarchy/themes/
 !tmux/tmux.conf
 
 !wireplumber/
+!wireplumber/superwhisper-duck.lua
 !wireplumber/wireplumber.conf.d/
 !wireplumber/wireplumber.conf.d/bluetooth-a2dp-autoconnect.conf
 
@@ -128,6 +130,7 @@ omarchy/themes/
 !systemd/user/codex-weekly-usage.service
 !systemd/user/codex-weekly-usage.timer
 !systemd/user/omarchy-session-autosave.service
+!systemd/user/superwhisper-duck.service
 !systemd/user/app-dev.lizardbyte.app.Sunshine.service.d/
 !systemd/user/app-dev.lizardbyte.app.Sunshine.service.d/screen-cleanup.conf
 !local/
