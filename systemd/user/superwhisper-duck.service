@@ -1,0 +1,14 @@
+[Unit]
+Description=Lower playback during Superwhisper recording without changing saved volumes
+PartOf=superwhisper.service
+After=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/wpexec %E/wireplumber/superwhisper-duck.lua
+ExecStopPost=/usr/bin/wpexec %E/wireplumber/superwhisper-duck.lua '{ cleanup = true }'
+Restart=always
+RestartSec=1
+TimeoutStopSec=4
+
+[Install]
+WantedBy=superwhisper.service
